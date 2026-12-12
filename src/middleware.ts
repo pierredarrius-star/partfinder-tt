@@ -12,7 +12,21 @@ export async function middleware(request: NextRequest) {
   // Local session check (cookie read; only refreshes over the network when the
   // token has expired). No per-navigation auth-server round trip — every data
   // query is protected by RLS regardless of what this gate lets through.
-  const { data: { session } } = await supabase.auth.getSession()
+  //
+  // That refresh can hang when the database is slow or down, and then Vercel
+  // shows "504 MIDDLEWARE_INVOCATION_TIMEOUT" on every page. So give it 4
+  // seconds; if it hasn't answered, let the page load anyway (data is still
+  // locked by RLS) instead of freezing the whole app.
+  const TIMED_OUT = Symbol('timeout')
+  const result = await Promise.race([
+    supabase.auth.getSession().catch(() => null),
+    new Promise<typeof TIMED_OUT>(resolve => setTimeout(() => resolve(TIMED_OUT), 4000)),
+  ])
+  if (result === TIMED_OUT) {
+    console.error('[middleware] session check timed out — letting request through')
+    return response
+  }
+  const session = result?.data.session ?? null
   const path = request.nextUrl.pathname
   const isPublic = PUBLIC.some(p => path.startsWith(p))
 
