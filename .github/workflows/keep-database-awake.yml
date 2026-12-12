@@ -1,7 +1,7 @@
 # Keeps the free Supabase database from pausing.
 # Supabase pauses free projects after about a week with no activity,
 # which takes the whole app down. This asks the database for one row
-# every day so it always counts as active.
+# every 3 days so it always counts as active.
 #
 # The key below is the public "anon" key. It is already sent to every
 # visitor's browser by the app, and it can only read what the database's
@@ -11,7 +11,7 @@ name: Keep database awake
 
 on:
   schedule:
-    - cron: "0 12 * * *" # every day at 12:00 UTC (8:00 AM in Trinidad)
+    - cron: "0 12 */3 * *" # every 3 days at 12:00 UTC (8:00 AM in Trinidad)
   workflow_dispatch: # lets you run it by hand from the Actions tab
 
 jobs:
