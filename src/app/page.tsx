@@ -42,6 +42,12 @@ export default function Home() {
   const [vehicleLoading, setVehicleLoading] = useState(true);
   const [initial, setInitial] = useState("");
 
+  // "Search for it" on the Identify page lands here with ?q= filled in.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("q");
+    if (q) setPartName(q.slice(0, 120));
+  }, []);
+
   useEffect(() => {
     const supabase = createBrowserSupabaseClient();
 
@@ -196,6 +202,25 @@ export default function Home() {
             One request → we WhatsApp every parts shop that stocks it. Quotes land in your{" "}
             <Link href="/orders" className="text-brass">Inbox</Link>.
           </p>
+        </section>
+
+        {/* not sure what it's called? */}
+        <section className="px-6 mt-4">
+          <Link
+            href="/identify"
+            className="flex items-center gap-3 px-3.5 py-3 rounded-xl bg-surface border border-line hover:border-brass/50 transition-colors"
+          >
+            <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 bg-elevated">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9A158" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                <circle cx="12" cy="13" r="3" />
+              </svg>
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="text-[13px] font-semibold text-cream">Don&apos;t know what it&apos;s called?</div>
+              <div className="text-[10px] mt-0.5 text-muted">Snap a photo or describe it. Get the name and part number.</div>
+            </div>
+          </Link>
         </section>
 
         {/* category quick-picks */}
