@@ -1,0 +1,41 @@
+# Keeps the free Supabase database from pausing.
+# Supabase pauses free projects after about a week with no activity,
+# which takes the whole app down. This asks the database for one row
+# every day so it always counts as active.
+#
+# The key below is the public "anon" key. It is already sent to every
+# visitor's browser by the app, and it can only read what the database's
+# own rules allow, so it is safe to keep here.
+
+name: Keep database awake
+
+on:
+  schedule:
+    - cron: "0 12 * * *" # every day at 12:00 UTC (8:00 AM in Trinidad)
+  workflow_dispatch: # lets you run it by hand from the Actions tab
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_URL: https://gsfacqzdhwogegjomyrg.supabase.co
+      SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdzZmFjcXpkaHdvZ2Vnam9teXJnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM0MTk1MDYsImV4cCI6MjA4ODk5NTUwNn0.A7kTfLMyqrvvVPGI3O2X4VRcKUt48ju_NRA0CWyQkf4
+    steps:
+      - name: Ask the database for one row
+        run: |
+          for attempt in 1 2 3; do
+            code=$(curl -s -o /tmp/out.txt -w "%{http_code}" \
+              "$SUPABASE_URL/rest/v1/vehicle_oem_parts?select=*&limit=1" \
+              -H "apikey: $SUPABASE_ANON_KEY" \
+              -H "Authorization: Bearer $SUPABASE_ANON_KEY")
+            echo "Attempt $attempt: HTTP $code"
+            if [ "$code" = "200" ]; then
+              echo "Database is awake."
+              exit 0
+            fi
+            head -c 300 /tmp/out.txt; echo
+            sleep 20
+          done
+          echo "The database did not answer. It may be paused: restore it in the Supabase dashboard."
+          exit 1
