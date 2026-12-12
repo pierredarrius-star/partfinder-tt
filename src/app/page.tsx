@@ -134,11 +134,11 @@ export default function Home() {
               </div>
               <span className="font-mono text-[9px] tracking-widest uppercase px-1.5 py-0.5 rounded shrink-0 flex items-center gap-1 bg-live/10 text-live">
                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
-                FITS
+                SAVED
               </span>
             </Link>
             <p className="px-6 mt-1.5 text-[10px] text-subtle">
-              Every search is checked against your car — no wrong-part stress.
+              Your car's details are added to every search.
             </p>
           </>
         )}
@@ -155,7 +155,7 @@ export default function Home() {
             </svg>
             <div className="flex-1">
               <div className="text-[13px] font-semibold text-cream">Add your ride</div>
-              <div className="text-[10px] mt-0.5 text-muted">Scan the compliance plate — searches get checked against your car.</div>
+              <div className="text-[10px] mt-0.5 text-muted">Scan the compliance plate so searches include your car's details.</div>
             </div>
           </Link>
         )}

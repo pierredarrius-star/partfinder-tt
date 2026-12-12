@@ -8,6 +8,11 @@ const supabase = createClient(
 );
 
 export async function GET() {
+  // Dev-only: never let anyone fill the live database with fake shops.
+  if (process.env.NODE_ENV === 'production') {
+    return NextResponse.json({ error: 'Not found' }, { status: 404 });
+  }
+
   try {
     // 1. Array of Mock Suppliers for Trinidad & Tobago
     const suppliers = [

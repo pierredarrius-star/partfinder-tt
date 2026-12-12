@@ -5,7 +5,12 @@ import { createServerSupabaseClient } from '@/lib/supabase-server'
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
-  const next = searchParams.get('next') || '/'
+  // Only follow paths on this site ("/garage"), never "//evil.com" or
+  // "https://…", so a sign-in link can't bounce people to another website.
+  const rawNext = searchParams.get('next') || '/'
+  const next = rawNext.startsWith('/') && !rawNext.startsWith('//') && !rawNext.startsWith('/\\')
+    ? rawNext
+    : '/'
 
   if (code) {
     const supabase = await createServerSupabaseClient()
