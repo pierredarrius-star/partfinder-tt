@@ -3,6 +3,7 @@ import { findSeedTwin } from '@/lib/seed-twin'
 import { lookupColorName } from '@/lib/color-codes'
 import { createClient } from '@supabase/supabase-js'
 import { after, NextRequest, NextResponse } from 'next/server'
+import { getRequestUser, ownsVehicle } from '@/lib/api-auth'
 
 const serviceClient = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -22,7 +23,19 @@ const COMMON_PART_KEYWORDS = [
 export const maxDuration = 60
 
 export async function POST(req: NextRequest) {
+  // Signed-in users only: this route spends Firecrawl credits and writes
+  // to the database with the service key.
+  const user = await getRequestUser(req)
+  if (!user) {
+    return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
+  }
+
   const { vin, frame, vehicle_id } = await req.json()
+
+  // Only the car's owner may refresh its catalog.
+  if (vehicle_id && !(await ownsVehicle(user.id, vehicle_id))) {
+    return NextResponse.json({ error: 'Vehicle not found' }, { status: 404 })
+  }
 
   // Search by VIN when present, otherwise by frame/chassis number (JDM imports).
   const query = (vin || frame || '').trim()

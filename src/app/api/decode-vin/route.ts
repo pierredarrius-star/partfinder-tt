@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { decodeVehicle } from '@/lib/partsouq-firecrawl'
 import { lookupColorName } from '@/lib/color-codes'
+import { getRequestUser } from '@/lib/api-auth'
 
 // PartSouq fallback fetches via Firecrawl (a few seconds); give the route room.
 export const maxDuration = 30
@@ -109,6 +110,12 @@ async function partsouqFallback(
 }
 
 export async function POST(request: Request) {
+  // Signed-in users only: the PartSouq fallback spends Firecrawl credits.
+  const user = await getRequestUser(request)
+  if (!user) {
+    return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
+  }
+
   try {
     const body = await request.json().catch(() => ({}))
 

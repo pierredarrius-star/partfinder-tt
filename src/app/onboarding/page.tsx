@@ -343,7 +343,10 @@ export default function OnboardingPage() {
     if (savedVehicle?.vin || savedVehicle?.frame_number) {
       fetch('/api/partsouq-search', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+        },
         body: JSON.stringify({
           vin: savedVehicle.vin,
           frame: savedVehicle.frame_number,
