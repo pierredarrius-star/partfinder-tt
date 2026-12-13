@@ -1,31 +1,46 @@
 @import "tailwindcss";
 
-
+/*
+  "Daylight workshop" design tokens.
+  Light theme on purpose: PartFinder gets used outdoors, at garages and parts
+  counters in strong sun. High contrast, big type, one hi-vis accent.
+*/
 @theme {
-  /* legacy blue — still used by pages not yet migrated to Brass & Charcoal */
-  --color-brand-50: #eff6ff;
-  --color-brand-100: #dbeafe;
-  --color-brand-500: #3b82f6;
-  --color-brand-600: #2563eb;
-  --color-brand-900: #1e3a8a;
+  /* surfaces */
+  --color-ground: #F2F1EE;        /* page background */
+  --color-surface: #FFFFFF;       /* cards, sheets */
+  --color-sunken: #ECEAE5;        /* chips, inputs on cards, nested fills */
+  --color-line: #DAD7D0;          /* borders, dividers */
+  --color-line-strong: #B8BCC1;   /* stronger borders, unchecked controls */
 
-  /* Brass & Charcoal tokens — see design-research/directions/brass-charcoal/tokens.md */
-  --color-charcoal: #0F0E0D;   /* page background */
-  --color-surface: #1C1A17;    /* cards */
-  --color-elevated: #2A2722;   /* chips, nested surfaces */
-  --color-line: #3A352D;       /* borders */
-  --color-cream: #F5F1EA;      /* primary text */
-  --color-muted: #9C948A;      /* secondary text */
-  --color-subtle: #6B6259;     /* tertiary text, disabled */
-  --color-brass: #C9A158;      /* accent */
-  --color-brass-light: #D9B26A;/* accent hover */
-  --color-live: #5DBB7C;       /* positive / live */
-  --color-warm: #D4A574;       /* attention / pending */
-  --color-flag: #CE1126;       /* Trinidad red, errors */
+  /* text */
+  --color-ink: #141518;           /* primary text */
+  --color-ink-2: #4A4D52;         /* secondary text */
+  --color-ink-3: #6B6E73;         /* tertiary text (still 4.5:1 on white) */
 
-  --font-sans: var(--font-geist), "Inter", sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-display: var(--font-bricolage), var(--font-geist), sans-serif;
+  /* accent: hi-vis yellow, always with ink text on top */
+  --color-accent: #FFC20E;
+  --color-accent-hover: #F2B400;
+  --color-accent-ink: #7A5200;    /* accent-coloured text/links on white */
+
+  /* the car ID plate (Garage) */
+  --color-plate: #E3E5E7;
+  --color-plate-cell: #EEF0F1;
+
+  /* status */
+  --color-ok: #1B6B35;
+  --color-ok-bg: #E3F1E7;
+  --color-due: #7A4A00;
+  --color-due-bg: #FDF0D9;
+  --color-danger: #A11F18;
+  --color-danger-bg: #FBE4E2;
+
+  /* Trinidad & Tobago flag (decoration only) */
+  --color-flag: #CE1126;
+
+  --font-sans: var(--font-barlow), system-ui, sans-serif;
+  --font-display: var(--font-barlow-condensed), var(--font-barlow), sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
 @layer utilities {
@@ -41,4 +56,18 @@ body {
   /* Prevent pull-to-refresh on mobile for an app-like feel */
   overscroll-behavior-y: none;
   -webkit-tap-highlight-color: transparent;
+  color: var(--color-ink);
+}
+
+/* Clear focus for keyboard and switch users */
+:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -67,31 +67,50 @@ const VEHICLE_FIELD_NORMALIZE: Partial<Record<Exclude<EditTarget, null>, (v: str
 const titleCase = (s: string | null) => s ? s.replace(/\b\w/g, c => c.toUpperCase()) : s
 
 const XIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
     <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
   </svg>
 )
 
 const SendIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
     <path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>
   </svg>
 )
 
 const EarlAvatar = ({ size = 'md' }: { size?: 'sm' | 'md' }) => (
   <div
-    className={`${size === 'sm' ? 'w-8 h-8 text-xs' : 'w-10 h-10 text-sm'} rounded-full flex items-center justify-center text-charcoal font-display font-bold shrink-0`}
-    style={{ background: 'linear-gradient(135deg, #C9A158, #8b6f3d)' }}
+    className={`${size === 'sm' ? 'w-9 h-9 text-base' : 'w-11 h-11 text-lg'} rounded-full flex items-center justify-center bg-ink text-accent font-display font-bold shrink-0`}
+    aria-hidden="true"
   >
     E
   </div>
 )
 
 const PILL: Record<string, string> = {
-  overdue: 'bg-flag/15 text-[#E05A6B]',
-  due: 'bg-warm/10 text-warm',
-  done: 'bg-live/10 text-live',
+  overdue: 'bg-danger-bg text-danger',
+  due: 'bg-due-bg text-due',
+  done: 'bg-ok-bg text-ok',
 }
+
+const Rivet = ({ pos }: { pos: string }) => (
+  <span aria-hidden="true" className={`absolute ${pos} w-2 h-2 rounded-full bg-line-strong`} />
+)
+
+const PlateCell = ({ label, value, onClick, missing, mono = true, wide = false }: {
+  label: string; value: string; onClick?: () => void; missing?: boolean; mono?: boolean; wide?: boolean
+}) => (
+  <button
+    onClick={onClick}
+    className={`bg-plate-cell px-3 py-2.5 text-left min-h-[60px] active:bg-white transition-colors ${wide ? 'col-span-2' : ''}`}
+  >
+    <div className="text-[13px] text-ink-2">{label}</div>
+    <div className={`${mono && !missing ? 'font-mono' : ''} text-base font-semibold truncate ${missing ? 'text-accent-ink underline underline-offset-4' : 'text-ink'}`}>
+      {value}
+    </div>
+  </button>
+)
+
 
 export default function Garage() {
   const router = useRouter()
@@ -381,57 +400,59 @@ export default function Garage() {
     { target: 'nickname', label: 'Nickname', value: titleCase(v.nickname) ?? '—' },
   ] : []
 
-  if (loading) return <div className="min-h-screen bg-charcoal" />
+  if (loading) return <div className="min-h-screen bg-ground" aria-busy="true" />
 
   return (
-    <div className="flex flex-col min-h-screen bg-charcoal relative">
+    <div className="flex flex-col min-h-screen bg-ground relative">
 
-      {/* header — account behind the brass avatar */}
-      <header className="pt-safe px-6 pt-6 pb-2 flex items-center justify-between">
-        <h1 className="font-display text-2xl font-bold tracking-tight text-cream">Garage</h1>
+      {/* header: account behind the avatar */}
+      <header className="pt-safe px-5 pt-5 pb-2 flex items-center justify-between">
+        <h1 className="font-display text-[30px] font-bold text-ink">Garage</h1>
         <div className="relative" ref={menuRef}>
           <button
             onClick={() => setMenuOpen(o => !o)}
-            className="w-10 h-10 rounded-full flex items-center justify-center"
-            style={{ background: 'linear-gradient(135deg, #C9A158, #8b6f3d)', boxShadow: '0 0 0 2px rgba(201,161,88,0.2)' }}
-            aria-label="Account"
+            className="w-11 h-11 rounded-full flex items-center justify-center bg-surface border border-line"
+            aria-label="Account menu"
+            aria-expanded={menuOpen}
           >
-            <span className="font-display text-sm font-bold text-charcoal">
-              {(profile?.full_name || userEmail || '•').charAt(0).toUpperCase()}
+            <span className="text-base font-bold text-ink">
+              {(profile?.full_name || userEmail || '?').charAt(0).toUpperCase()}
             </span>
           </button>
           {menuOpen && (
-            <div className="absolute right-0 top-12 w-60 bg-surface rounded-2xl shadow-2xl border border-line overflow-hidden z-50">
-              <div className="px-4 py-3 border-b border-line">
-                <p className="text-sm font-semibold text-cream truncate">{profile?.full_name ?? '—'}</p>
-                <p className="font-mono text-[11px] text-muted mt-0.5">{profile?.whatsapp_number ?? '—'}</p>
-                <p className="text-[11px] text-subtle truncate mt-0.5">{userEmail ?? ''}</p>
+            <div className="absolute right-0 top-14 w-72 bg-surface rounded-2xl shadow-xl border border-line overflow-hidden z-50">
+              <div className="px-4 py-3.5 border-b border-line">
+                <p className="text-[17px] font-semibold text-ink truncate">{profile?.full_name ?? 'No name yet'}</p>
+                <p className="text-[15px] text-ink-2 mt-0.5">{profile?.whatsapp_number ?? 'No WhatsApp number'}</p>
+                <p className="text-[14px] text-ink-3 truncate mt-0.5">{userEmail ?? ''}</p>
               </div>
               <button
                 onClick={() => { setMenuOpen(false); setEditTarget('full_name') }}
-                className="w-full text-left px-4 py-3 text-sm font-medium text-cream hover:bg-elevated transition-colors"
+                className="w-full text-left px-4 min-h-[52px] text-base font-medium text-ink hover:bg-sunken transition-colors"
               >
                 Edit name
               </button>
               <button
                 onClick={() => { setMenuOpen(false); setEditTarget('whatsapp_number') }}
-                className="w-full text-left px-4 py-3 text-sm font-medium text-cream hover:bg-elevated transition-colors"
+                className="w-full text-left px-4 min-h-[52px] text-base font-medium text-ink hover:bg-sunken transition-colors border-t border-line"
               >
                 Edit WhatsApp number
               </button>
               <button
                 onClick={handleToggleReminders}
                 disabled={reminderBusy}
-                className="w-full text-left px-4 py-3 text-sm font-medium text-cream hover:bg-elevated transition-colors flex items-center justify-between disabled:opacity-60"
+                role="switch"
+                aria-checked={!!profile?.reminders_enabled}
+                className="w-full text-left px-4 min-h-[52px] text-base font-medium text-ink hover:bg-sunken transition-colors flex items-center justify-between disabled:opacity-60 border-t border-line"
               >
                 Service reminders
-                <span className={`font-mono text-[10px] tracking-widest uppercase px-1.5 py-0.5 rounded ${profile?.reminders_enabled ? 'bg-live/10 text-live' : 'bg-elevated text-subtle'}`}>
-                  {reminderBusy ? '…' : profile?.reminders_enabled ? 'ON' : 'OFF'}
+                <span className={`text-[14px] font-semibold px-2.5 py-1 rounded-lg ${profile?.reminders_enabled ? 'bg-ok-bg text-ok' : 'bg-sunken text-ink-2'}`}>
+                  {reminderBusy ? '…' : profile?.reminders_enabled ? 'On' : 'Off'}
                 </span>
               </button>
               <button
                 onClick={handleSignOut}
-                className="w-full text-left px-4 py-3 text-sm font-semibold text-[#E05A6B] hover:bg-elevated transition-colors"
+                className="w-full text-left px-4 min-h-[52px] text-base font-semibold text-danger hover:bg-sunken transition-colors border-t border-line"
               >
                 Log out
               </button>
@@ -440,208 +461,207 @@ export default function Garage() {
         </div>
       </header>
 
-      <main className="flex-1 px-6 pt-3 pb-28">
+      <main className="flex-1 px-5 pt-2 pb-28">
 
         {/* empty garage */}
         {!v && (
           <Link
             href="/onboarding"
-            className="mt-4 flex flex-col items-center gap-3 py-10 rounded-2xl border border-dashed border-subtle text-center"
+            className="mt-2 flex flex-col items-center gap-3 py-10 px-6 rounded-2xl bg-surface border-2 border-dashed border-line-strong text-center"
           >
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#C9A158" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>
-            </svg>
+            <span className="w-14 h-14 rounded-2xl bg-accent flex items-center justify-center" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#141518" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>
+              </svg>
+            </span>
             <div>
-              <p className="text-[15px] font-semibold text-cream">Add your ride</p>
-              <p className="text-[11px] mt-1 text-muted max-w-[220px]">Scan the compliance plate — everything fills in for you.</p>
+              <p className="text-[19px] font-bold text-ink">Add your car</p>
+              <p className="text-base mt-1 text-ink-2">Take a photo of the plate under the bonnet. We fill in the rest for you.</p>
             </div>
           </Link>
         )}
 
-        {/* THE ride — hero card */}
+        {/* THE car: styled like its metal ID plate */}
         {v && (
-          <section
-            className="rounded-2xl p-5 border"
-            style={{
-              background: 'linear-gradient(160deg, rgba(201,161,88,0.08), rgba(201,161,88,0.015) 55%), #1C1A17',
-              borderColor: 'rgba(201,161,88,0.35)',
-              boxShadow: '0 0 0 1px rgba(201,161,88,0.1), 0 12px 32px rgba(0,0,0,0.3)',
-            }}
-          >
-            <div className="flex items-center justify-between mb-3">
-              <span className="font-mono text-[10px] tracking-widest uppercase px-1.5 py-0.5 rounded bg-brass text-charcoal">MY RIDE</span>
-              <span className="font-mono text-[10px] tracking-widest uppercase text-subtle">
-                {[v.year, v.model_code?.toUpperCase()].filter(Boolean).join(' · ')}
-              </span>
+          <section className="relative rounded-2xl px-4 pt-5 pb-4 bg-plate border border-line-strong">
+            <Rivet pos="top-2.5 left-2.5" />
+            <Rivet pos="top-2.5 right-2.5" />
+            <Rivet pos="bottom-2.5 left-2.5" />
+            <Rivet pos="bottom-2.5 right-2.5" />
+
+            <div className="px-2">
+              <div className="text-[15px] font-semibold text-ink-2">My car</div>
+              <h2 className="font-display text-[28px] font-bold leading-tight text-ink">
+                {[v.year, titleCase(v.brand), titleCase(v.name)].filter(Boolean).join(' ') || 'Your car'}
+              </h2>
+              {v.nickname && (
+                <p className="text-base text-ink-2 mt-0.5">&ldquo;{titleCase(v.nickname)}&rdquo;</p>
+              )}
             </div>
 
-            <h2 className="font-display text-[26px] font-bold leading-tight text-cream">
-              {[titleCase(v.brand), titleCase(v.name)].filter(Boolean).join(' ') || 'Your ride'}
-            </h2>
-            {v.nickname && (
-              <p className="text-xs text-muted mt-0.5">&ldquo;{titleCase(v.nickname)}&rdquo;</p>
-            )}
+            {/* stamped details */}
+            <div className="grid grid-cols-2 gap-px mt-4 rounded-xl overflow-hidden bg-line-strong border border-line-strong">
+              <PlateCell label="Model code" value={v.model_code?.toUpperCase() || 'Add'} missing={!v.model_code} onClick={() => setEditTarget('model_code')} />
+              <PlateCell label="Engine" value={v.engine || 'Add'} missing={!v.engine} onClick={() => setEditTarget('engine')} />
+              <PlateCell
+                label="Colour"
+                value={[v.color_code, titleCase(v.color_name)].filter(Boolean).join(' ') || 'Add'}
+                missing={!v.color_code && !v.color_name}
+                onClick={() => setDetailsOpen(true)}
+              />
+              <PlateCell label="Gearbox" value={v.transmission || 'Add'} missing={!v.transmission} mono={false} onClick={() => setEditTarget('transmission')} />
+              <PlateCell label="Wheels and tyres" value={v.wheels_tyres || 'Add size and brand'} missing={!v.wheels_tyres} mono={false} wide onClick={() => setEditTarget('wheels_tyres')} />
+            </div>
 
-            {/* frame / VIN row */}
+            {/* frame / VIN */}
             {frameText && (
-              <div className="flex items-center justify-between mt-4 px-3 py-2.5 rounded-lg bg-charcoal border border-line">
+              <div className="flex items-center justify-between gap-2 mt-2.5 pl-3 pr-2 py-2 rounded-xl bg-plate-cell border border-line-strong">
                 <div className="min-w-0">
-                  <div className="font-mono text-[9px] tracking-widest uppercase mb-0.5 text-subtle">{v.frame_number ? 'FRAME' : 'VIN'}</div>
-                  <div className="font-mono text-[13px] text-cream truncate">{frameText}</div>
+                  <div className="text-[13px] text-ink-2">{v.frame_number ? 'Frame number' : 'VIN'}</div>
+                  <div className="font-mono text-base font-semibold text-ink truncate">{frameText}</div>
                 </div>
                 <button
                   onClick={() => handleCopyFrame(frameText)}
-                  className="flex items-center gap-1 font-mono text-[10px] tracking-widest uppercase text-brass shrink-0 ml-2"
+                  className="h-11 px-4 rounded-xl bg-surface border border-line-strong text-[15px] font-semibold text-ink shrink-0"
                 >
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
-                  </svg>
-                  {copied ? 'COPIED' : 'COPY'}
+                  {copied ? 'Copied' : 'Copy'}
                 </button>
               </div>
             )}
-
-            {/* details grid */}
-            <div className="grid grid-cols-2 gap-2 mt-3">
-              <button
-                onClick={() => setEditTarget('engine')}
-                className="px-3 py-2 rounded-lg text-left bg-charcoal border border-line"
-              >
-                <div className="font-mono text-[9px] tracking-widest uppercase mb-0.5 text-subtle">ENGINE</div>
-                <div className="font-mono text-[12px] font-medium text-cream">{v.engine || '—'}</div>
-              </button>
-              <button
-                onClick={() => setEditTarget('transmission')}
-                className={`px-3 py-2 rounded-lg text-left ${v.transmission ? 'bg-charcoal border border-line' : 'border border-dashed border-subtle'}`}
-              >
-                <div className="font-mono text-[9px] tracking-widest uppercase mb-0.5 text-subtle">TRANSMISSION</div>
-                <div className={`font-mono text-[12px] font-medium ${v.transmission ? 'text-cream' : 'text-brass'}`}>
-                  {v.transmission || '+ Add'}
-                </div>
-              </button>
-              <button
-                onClick={() => setDetailsOpen(true)}
-                className="px-3 py-2 rounded-lg text-left bg-charcoal border border-line"
-              >
-                <div className="font-mono text-[9px] tracking-widest uppercase mb-0.5 text-subtle">COLOR</div>
-                <div className="font-mono text-[12px] font-medium text-cream">
-                  {[v.color_code, titleCase(v.color_name)].filter(Boolean).join(' · ') || '—'}
-                </div>
-              </button>
-              <button
-                onClick={() => setEditTarget('wheels_tyres')}
-                className={`px-3 py-2 rounded-lg text-left ${v.wheels_tyres ? 'bg-charcoal border border-line' : 'border border-dashed border-subtle'}`}
-              >
-                <div className="font-mono text-[9px] tracking-widest uppercase mb-0.5 text-subtle">WHEELS &amp; TYRES</div>
-                <div className={`font-mono text-[12px] font-medium ${v.wheels_tyres ? 'text-cream' : 'text-brass'}`}>
-                  {v.wheels_tyres || '+ Add size & brand'}
-                </div>
-              </button>
-              {/* mileage — manually updated, stamp keeps stale numbers honest */}
-              <div className="col-span-2 flex items-center justify-between px-3 py-2 rounded-lg bg-charcoal border border-line">
-                <div>
-                  <div className="font-mono text-[9px] tracking-widest uppercase mb-0.5 text-subtle">MILEAGE</div>
-                  <div className="font-mono text-[12px] font-medium text-cream">
-                    {v.mileage_km != null ? `${v.mileage_km.toLocaleString()} km` : '—'}
-                    {v.mileage_updated_at && (
-                      <span className={`text-[10px] font-normal ${mileageIsStale(v.mileage_updated_at) ? 'text-warm' : 'text-subtle'}`}>
-                        {' '}· updated {fmtDate(v.mileage_updated_at.slice(0, 10))}
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 shrink-0">
-                  <OdometerScanButton onReading={km => { setMileagePrefill(String(km)); setEditTarget('mileage') }} />
-                  <button onClick={() => { setMileagePrefill(null); setEditTarget('mileage') }} className="font-mono text-[10px] tracking-widest uppercase text-brass">
-                    UPDATE
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* maintenance strip */}
-            <div className="mt-3 rounded-lg overflow-hidden bg-charcoal border border-line">
-              <div className="px-3 pt-2.5 pb-1 font-mono text-[9px] tracking-widest uppercase text-subtle">MAINTENANCE</div>
-              {stripTasks.length === 0 && (
-                <p className="px-3 py-2 text-[12px] text-subtle">No maintenance logged yet — add your last oil change.</p>
-              )}
-              {stripTasks.map(t => {
-                const s = taskStatus(t)
-                return (
-                  <div key={t.id} className="flex items-center justify-between px-3 py-2 border-t border-line">
-                    <span className="text-[12px] text-cream truncate">{t.task}</span>
-                    <span className={`font-mono text-[9px] tracking-widest uppercase px-1.5 py-0.5 rounded shrink-0 ml-2 ${PILL[s]}`}>
-                      {s === 'done' ? `DONE · ${fmtDate(t.done_at)}` : s === 'overdue' ? `OVERDUE · ${fmtDate(t.due_date)}` : `DUE${t.due_date ? ` · ${fmtDate(t.due_date)}` : ''}`}
-                    </span>
-                  </div>
-                )
-              })}
-              <Link href="/maintenance" className="block w-full px-3 py-2 border-t border-line font-mono text-[10px] tracking-widest uppercase text-muted">
-                FULL HISTORY →
-              </Link>
-            </div>
-
-            {/* actions */}
-            <Link
-              href="/"
-              className="w-full mt-4 py-3.5 rounded-xl font-semibold text-[15px] flex items-center justify-center gap-2 bg-brass hover:bg-brass-light text-charcoal transition-colors active:scale-[0.98]"
-            >
-              <span>Find parts for this ride</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
-              </svg>
-            </Link>
-            <div className="flex items-center justify-between mt-3 pt-3 border-t" style={{ borderColor: 'rgba(201,161,88,0.15)' }}>
-              <button onClick={() => openCatalog(v, 'partsouq')} className="font-mono text-[10px] tracking-widest uppercase font-semibold text-muted">
-                PARTSOUQ →
-              </button>
-              <button onClick={() => openCatalog(v, 'amayama')} className="font-mono text-[10px] tracking-widest uppercase font-semibold text-muted">
-                AMAYAMA →
-              </button>
-              <button onClick={() => setDetailsOpen(true)} className="font-mono text-[10px] tracking-widest uppercase font-semibold text-brass">
-                EDIT →
-              </button>
-            </div>
           </section>
         )}
 
-        {/* remove — quiet, at the bottom */}
+        {/* mileage: updated by hand, the date keeps old numbers honest */}
+        {v && (
+          <section className="mt-3 flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-surface border border-line">
+            <div className="flex-1 min-w-0">
+              <div className="text-[15px] text-ink-2">Mileage</div>
+              <div className="text-[22px] font-bold text-ink tabular-nums">
+                {v.mileage_km != null ? `${v.mileage_km.toLocaleString()} km` : 'Not added yet'}
+              </div>
+              {v.mileage_updated_at && (
+                <div className={`text-[14px] ${mileageIsStale(v.mileage_updated_at) ? 'text-due font-medium' : 'text-ink-3'}`}>
+                  Updated {fmtDate(v.mileage_updated_at.slice(0, 10))}
+                  {mileageIsStale(v.mileage_updated_at) ? '. Time for a new reading.' : ''}
+                </div>
+              )}
+            </div>
+            <OdometerScanButton
+              className="w-12 h-12 rounded-xl bg-sunken shrink-0"
+              onReading={km => { setMileagePrefill(String(km)); setEditTarget('mileage') }}
+            />
+            <button
+              onClick={() => { setMileagePrefill(null); setEditTarget('mileage') }}
+              className="h-12 px-4 rounded-xl bg-ink text-white text-base font-semibold shrink-0"
+            >
+              Update
+            </button>
+          </section>
+        )}
+
+        {/* maintenance */}
+        {v && (
+          <section className="mt-3 rounded-2xl overflow-hidden bg-surface border border-line">
+            <h3 className="px-4 pt-3.5 pb-2 text-[18px] font-bold text-ink">Maintenance</h3>
+            {stripTasks.length === 0 && (
+              <p className="px-4 pb-3 text-base text-ink-2">Nothing logged yet. Start with your last oil change.</p>
+            )}
+            {stripTasks.map(t => {
+              const s = taskStatus(t)
+              return (
+                <div key={t.id} className="flex items-center justify-between gap-2 px-4 py-3 border-t border-line">
+                  <span className="text-base text-ink truncate">{t.task}</span>
+                  <span className={`text-[14px] font-semibold px-2.5 py-1 rounded-lg shrink-0 ${PILL[s]}`}>
+                    {s === 'done' ? `Done ${fmtDate(t.done_at)}` : s === 'overdue' ? `Overdue since ${fmtDate(t.due_date)}` : `Due${t.due_date ? ` ${fmtDate(t.due_date)}` : ''}`}
+                  </span>
+                </div>
+              )
+            })}
+            <Link href="/maintenance" className="flex items-center justify-between px-4 min-h-[52px] border-t border-line text-base font-semibold text-ink">
+              See full history
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+            </Link>
+          </section>
+        )}
+
+        {/* actions */}
+        <div className="mt-4 flex flex-col gap-2.5">
+          {v && (
+            <Link
+              href="/"
+              className="h-14 rounded-xl font-bold text-[17px] flex items-center justify-center bg-accent hover:bg-accent-hover text-ink transition-colors active:scale-[0.98]"
+            >
+              Find parts for this car
+            </Link>
+          )}
+          <button
+            onClick={() => setChatOpen(true)}
+            className="h-14 rounded-xl font-semibold text-[17px] flex items-center justify-center gap-2.5 bg-surface border border-line text-ink active:scale-[0.98]"
+          >
+            <EarlAvatar size="sm" />
+            Ask Earl about your car
+          </button>
+        </div>
+
+        {v && (
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            <button onClick={() => openCatalog(v, 'partsouq')} className="min-h-[48px] rounded-xl bg-surface border border-line text-[15px] font-semibold text-ink">
+              PartSouq
+            </button>
+            <button onClick={() => openCatalog(v, 'amayama')} className="min-h-[48px] rounded-xl bg-surface border border-line text-[15px] font-semibold text-ink">
+              Amayama
+            </button>
+            <button onClick={() => setDetailsOpen(true)} className="min-h-[48px] rounded-xl bg-surface border border-line text-[15px] font-semibold text-ink">
+              Edit details
+            </button>
+          </div>
+        )}
+        {v && (
+          <p className="mt-2 text-[14px] text-ink-3 text-center">PartSouq and Amayama open with your frame number copied, ready to paste.</p>
+        )}
+
+        {/* remove: quiet, at the bottom */}
         {v && (
           <button
             onClick={() => handleRemove(v)}
-            className="mt-4 mx-auto block text-[11px] font-medium text-subtle hover:text-[#E05A6B] transition-colors"
+            className="mt-6 mx-auto flex items-center h-11 px-3 text-[15px] font-medium text-danger"
           >
-            Remove this vehicle
+            Remove this car
           </button>
         )}
       </main>
 
       {/* edit-details sheet: pick a field, fix just that one */}
       {detailsOpen && !editTarget && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setDetailsOpen(false)} />
-          <div className="relative w-full max-w-md bg-surface border-t border-line rounded-t-3xl pt-5 pb-8 shadow-2xl max-h-[80vh] flex flex-col">
-            <div className="w-10 h-1 bg-line rounded-full mx-auto mb-5 shrink-0" />
-            <h3 className="text-base font-bold text-cream mb-3 px-5 shrink-0">Edit car details</h3>
+        <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true" aria-label="Edit car details">
+          <div className="absolute inset-0 bg-ink/50" onClick={() => setDetailsOpen(false)} />
+          <div className="relative w-full max-w-md bg-surface rounded-t-3xl pt-4 pb-8 shadow-2xl max-h-[85vh] flex flex-col">
+            <div className="w-10 h-1.5 bg-line rounded-full mx-auto mb-4 shrink-0" />
+            <div className="flex items-center justify-between px-5 mb-3 shrink-0">
+              <h3 className="font-display text-2xl font-bold text-ink">Edit car details</h3>
+              <button onClick={() => setDetailsOpen(false)} aria-label="Close" className="w-11 h-11 rounded-full flex items-center justify-center text-ink hover:bg-sunken">
+                <XIcon />
+              </button>
+            </div>
             <div className="overflow-y-auto px-5">
-              <div className="rounded-xl overflow-hidden bg-charcoal border border-line">
+              <div className="rounded-2xl overflow-hidden border border-line">
                 {detailRows.map((row, i) => (
                   <button
                     key={row.target}
                     onClick={() => setEditTarget(row.target)}
-                    className={`w-full flex items-center justify-between gap-3 px-4 py-3 text-left ${i > 0 ? 'border-t border-line' : ''}`}
+                    className={`w-full flex items-center justify-between gap-3 px-4 min-h-[56px] text-left ${i > 0 ? 'border-t border-line' : ''}`}
                   >
-                    <span className="font-mono text-[10px] tracking-widest uppercase text-subtle shrink-0">{row.label}</span>
+                    <span className="text-[15px] text-ink-2 shrink-0">{row.label}</span>
                     <span className="flex items-center gap-2 min-w-0">
-                      <span className="text-[13px] text-cream truncate">{row.value}</span>
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6B6259" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+                      <span className="text-base font-medium text-ink truncate">{row.value}</span>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B6E73" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
                         <path d="m9 18 6-6-6-6" />
                       </svg>
                     </span>
                   </button>
                 ))}
               </div>
-              <p className="mt-3 text-[10px] text-subtle text-center">Tap a field to fix just that one — nothing else changes.</p>
+              <p className="mt-3 text-[14px] text-ink-3 text-center">Tap a field to fix just that one. Nothing else changes.</p>
             </div>
           </div>
         </div>
@@ -661,44 +681,28 @@ export default function Garage() {
         />
       )}
 
-      {/* Earl floating chat bubble */}
-      {!chatOpen && (
-        <button
-          onClick={() => setChatOpen(true)}
-          className="fixed bottom-24 right-4 z-40 w-14 h-14 rounded-full flex items-center justify-center transition-all active:scale-95"
-          style={{ background: 'linear-gradient(135deg, #C9A158, #8b6f3d)', boxShadow: '0 8px 24px rgba(0,0,0,0.4), 0 0 0 2px rgba(201,161,88,0.2)' }}
-          aria-label="Chat with Earl"
-        >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0F0E0D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-          </svg>
-          <span className="absolute bottom-1 right-1 w-2.5 h-2.5 rounded-full bg-live border-2 border-charcoal" />
-        </button>
-      )}
-
       {/* Earl chat backdrop */}
       {chatOpen && (
-        <div className="fixed inset-0 bg-black/60 z-40" onClick={() => setChatOpen(false)} />
+        <div className="fixed inset-0 bg-ink/50 z-40" onClick={() => setChatOpen(false)} />
       )}
 
       {/* Earl chat panel */}
       {chatOpen && (
-        <div className="fixed inset-x-0 bottom-0 z-50 max-w-md mx-auto flex flex-col bg-surface border-t border-line rounded-t-3xl shadow-2xl" style={{ height: '70vh' }}>
+        <div className="fixed inset-x-0 bottom-0 z-50 max-w-md mx-auto flex flex-col bg-surface rounded-t-3xl shadow-2xl" style={{ height: '80vh' }} role="dialog" aria-modal="true" aria-label="Chat with Earl">
           {/* Panel header */}
           <div className="flex items-center justify-between px-5 py-4 border-b border-line shrink-0">
             <div className="flex items-center gap-3">
               <div className="relative">
                 <EarlAvatar />
-                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-live border-2 border-surface" />
               </div>
               <div>
-                <p className="font-bold text-cream text-sm leading-tight">Earl</p>
-                <p className="text-xs text-muted">Knows your car inside out</p>
+                <p className="font-bold text-ink text-[17px] leading-tight">Earl</p>
+                <p className="text-[15px] text-ink-2">Your car helper. Ask anything about your car.</p>
               </div>
             </div>
             <button
               onClick={() => setChatOpen(false)}
-              className="w-8 h-8 flex items-center justify-center rounded-full text-muted hover:bg-elevated transition-colors"
+              className="w-11 h-11 flex items-center justify-center rounded-full text-ink hover:bg-sunken transition-colors"
               aria-label="Close chat"
             >
               <XIcon />
@@ -711,16 +715,16 @@ export default function Garage() {
               <>
                 <div className="flex gap-3">
                   <EarlAvatar size="sm" />
-                  <div className="bg-charcoal border border-line rounded-2xl rounded-tl-sm px-4 py-3 max-w-[80%]">
-                    <p className="text-sm text-cream">Hey, I&apos;m Earl. What can I help you with today?</p>
+                  <div className="bg-sunken rounded-2xl rounded-tl-sm px-4 py-3 max-w-[80%]">
+                    <p className="text-base text-ink">Hey, I&apos;m Earl. What can I help you with today?</p>
                   </div>
                 </div>
-                <div className="ml-11 flex flex-wrap gap-2">
+                <div className="ml-12 flex flex-col items-start gap-2">
                   {starterChips.map((chip) => (
                     <button
                       key={chip}
                       onClick={() => sendMessage(chip)}
-                      className="font-mono text-[11px] bg-elevated rounded-lg px-2.5 py-1.5 text-muted hover:text-brass transition-colors text-left"
+                      className="text-[15px] bg-surface border border-line rounded-xl px-3.5 py-2.5 min-h-[44px] text-ink hover:border-ink transition-colors text-left"
                     >
                       {chip}
                     </button>
@@ -731,10 +735,10 @@ export default function Garage() {
               chatMessages.map((msg, i) => (
                 <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'gap-3'}`}>
                   {msg.role === 'assistant' && <EarlAvatar size="sm" />}
-                  <div className={`rounded-2xl px-4 py-3 max-w-[80%] text-sm leading-relaxed whitespace-pre-wrap ${
+                  <div className={`rounded-2xl px-4 py-3 max-w-[80%] text-base leading-relaxed whitespace-pre-wrap ${
                     msg.role === 'user'
-                      ? 'bg-elevated text-cream rounded-br-md'
-                      : 'bg-charcoal border border-line text-cream rounded-bl-md'
+                      ? 'bg-ink text-white rounded-br-md'
+                      : 'bg-sunken text-ink rounded-bl-md'
                   }`}>
                     {msg.content}
                   </div>
@@ -746,11 +750,11 @@ export default function Garage() {
             {chatLoading && (
               <div className="flex gap-3">
                 <EarlAvatar size="sm" />
-                <div className="bg-charcoal border border-line rounded-2xl rounded-tl-sm px-4 py-3">
+                <div className="bg-sunken rounded-2xl rounded-tl-sm px-4 py-3" aria-label="Earl is typing">
                   <div className="flex gap-1 items-center h-5">
-                    <span className="w-2 h-2 bg-subtle rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                    <span className="w-2 h-2 bg-subtle rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                    <span className="w-2 h-2 bg-subtle rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                    <span className="w-2 h-2 bg-line-strong rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                    <span className="w-2 h-2 bg-line-strong rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                    <span className="w-2 h-2 bg-line-strong rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
                   </div>
                 </div>
               </div>
@@ -760,7 +764,7 @@ export default function Garage() {
           </div>
 
           {/* Input area */}
-          <div className="px-4 py-3 border-t border-line flex gap-2 shrink-0">
+          <div className="px-4 pt-3 pb-[max(env(safe-area-inset-bottom),12px)] border-t border-line flex gap-2 shrink-0">
             <input
               ref={inputRef}
               type="text"
@@ -773,12 +777,12 @@ export default function Garage() {
                 }
               }}
               placeholder="Ask Earl anything…"
-              className="flex-1 bg-charcoal border border-line rounded-xl px-4 py-2.5 text-sm text-cream placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-brass"
+              className="flex-1 min-w-0 h-12 bg-surface border border-line-strong rounded-xl px-4 text-[17px] text-ink placeholder:text-ink-3 focus:outline-none focus:border-ink focus:ring-4 focus:ring-accent/60"
             />
             <button
               onClick={() => sendMessage(chatInput)}
               disabled={!chatInput.trim() || chatLoading}
-              className="w-10 h-10 bg-brass hover:bg-brass-light disabled:opacity-40 rounded-xl flex items-center justify-center text-charcoal transition-colors shrink-0 active:scale-95"
+              className="w-12 h-12 bg-accent hover:bg-accent-hover disabled:opacity-40 rounded-xl flex items-center justify-center text-ink transition-colors shrink-0 active:scale-95"
               aria-label="Send"
             >
               <SendIcon />

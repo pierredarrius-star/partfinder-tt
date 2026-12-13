@@ -42,18 +42,18 @@ export default function ReminderOptIn({ remindersEnabled }: { remindersEnabled: 
 
   if (state === 'done') {
     return (
-      <div className="mt-4 rounded-xl px-4 py-3 bg-surface border border-live/40">
-        <p className="text-[12px] text-live font-semibold">Reminders on ✓</p>
-        <p className="text-[11px] mt-0.5 text-muted">We&apos;ll notify you when a service is coming up. Turn it off anytime from the Garage menu.</p>
+      <div className="mt-4 rounded-2xl px-4 py-3.5 bg-ok-bg">
+        <p className="text-base text-ok font-bold">Reminders are on</p>
+        <p className="text-[15px] mt-1 text-ink-2">We&apos;ll notify you when a service is coming up. You can turn this off from the Garage menu.</p>
       </div>
     )
   }
 
   if (state === 'blocked') {
     return (
-      <div className="mt-4 rounded-xl px-4 py-3 bg-surface border border-line">
-        <p className="text-[12px] text-muted leading-snug">
-          Notifications are blocked for this site in your browser settings. The DUE / OVERDUE pills here will still keep track for you.
+      <div className="mt-4 rounded-2xl px-4 py-3.5 bg-surface border border-line">
+        <p className="text-[15px] text-ink-2 leading-snug">
+          Notifications are blocked for this site in your browser settings. The Due and Overdue labels here will still keep track for you.
         </p>
       </div>
     )
@@ -61,17 +61,17 @@ export default function ReminderOptIn({ remindersEnabled }: { remindersEnabled: 
 
   if (state === 'install') {
     return (
-      <div className="mt-4 rounded-xl px-4 py-3.5 bg-surface border border-brass/30">
-        <p className="text-[13px] font-semibold text-cream">One step first — install PartFinder</p>
-        <p className="text-[11px] mt-1.5 leading-relaxed text-muted">
+      <div className="mt-4 rounded-2xl px-4 py-4 bg-surface border border-line">
+        <p className="text-base font-bold text-ink">One step first: install PartFinder</p>
+        <p className="text-[15px] mt-1.5 leading-relaxed text-ink-2">
           iPhones only allow notifications for installed apps:
         </p>
-        <ol className="text-[11px] mt-1.5 leading-relaxed text-muted list-decimal pl-4 space-y-0.5">
-          <li>Tap the <span className="text-cream">Share</span> button in Safari (the square with the arrow)</li>
-          <li>Scroll down and tap <span className="text-cream">Add to Home Screen</span></li>
+        <ol className="text-[15px] mt-1.5 leading-relaxed text-ink-2 list-decimal pl-5 space-y-1">
+          <li>Tap the <span className="font-semibold text-ink">Share</span> button in Safari (the square with the arrow)</li>
+          <li>Scroll down and tap <span className="font-semibold text-ink">Add to Home Screen</span></li>
           <li>Open PartFinder from the new home-screen icon and come back here</li>
         </ol>
-        <button onClick={handleDismiss} className="mt-2.5 text-[11px] font-semibold text-subtle">
+        <button onClick={handleDismiss} className="mt-3 h-11 px-1 text-[15px] font-semibold text-ink-2 underline underline-offset-4">
           Maybe later
         </button>
       </div>
@@ -80,20 +80,20 @@ export default function ReminderOptIn({ remindersEnabled }: { remindersEnabled: 
 
   // offer / busy
   return (
-    <div className="mt-4 rounded-xl px-4 py-3.5 bg-surface border border-brass/30">
-      <p className="text-[13px] font-semibold text-cream">Want a heads-up when service is due?</p>
-      <p className="text-[11px] mt-1 leading-snug text-muted">
-        One notification when your oil or transmission change is coming up — nothing else.
+    <div className="mt-4 rounded-2xl px-4 py-4 bg-surface border border-line">
+      <p className="text-base font-bold text-ink">Want a heads-up when service is due?</p>
+      <p className="text-[15px] mt-1 leading-snug text-ink-2">
+        One notification when your oil or transmission change is coming up. Nothing else.
       </p>
       <div className="flex gap-2 mt-3">
         <button
           onClick={handleEnable}
           disabled={state === 'busy'}
-          className="px-4 py-2 rounded-lg font-semibold text-[12px] bg-brass hover:bg-brass-light text-charcoal transition-colors active:scale-[0.98] disabled:opacity-60"
+          className="h-12 px-5 rounded-xl font-bold text-base bg-accent hover:bg-accent-hover text-ink transition-colors active:scale-[0.98] disabled:opacity-60"
         >
           {state === 'busy' ? 'Setting up…' : 'Yes, remind me'}
         </button>
-        <button onClick={handleDismiss} className="px-4 py-2 rounded-lg font-semibold text-[12px] bg-elevated text-muted">
+        <button onClick={handleDismiss} className="h-12 px-5 rounded-xl font-semibold text-base bg-surface border border-line text-ink">
           No thanks
         </button>
       </div>

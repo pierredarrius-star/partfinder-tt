@@ -21,13 +21,14 @@ function cap(s: string | null | undefined): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
+// Quick picks. Tapping one fills the search box; nothing is sent until they search.
 const COMMON_ASKS = [
-  { emoji: "🛞", label: "Brakes", query: "Brake pads" },
-  { emoji: "🛢️", label: "Service & filters", query: "Oil filter" },
-  { emoji: "🔩", label: "Suspension", query: "Shock absorbers" },
-  { emoji: "💡", label: "Body & lights", query: "Headlamp" },
-  { emoji: "🔋", label: "Electrical", query: "Battery" },
-  { emoji: "🌡️", label: "Cooling", query: "Radiator" },
+  "Brake pads",
+  "Oil filter",
+  "Shock absorbers",
+  "Headlamp",
+  "Battery",
+  "Radiator",
 ];
 
 export default function Home() {
@@ -100,154 +101,162 @@ export default function Home() {
     }
   };
 
+  const carName = vehicle
+    ? [cap(vehicle.brand), cap(vehicle.name)].filter(Boolean).join(" ") || "Your car"
+    : "";
+
   return (
-    <div className="flex flex-col min-h-screen bg-charcoal relative">
+    <div className="flex flex-col min-h-screen bg-ground relative">
       {/* header */}
-      <header className="pt-safe px-6 pt-6 pb-2 flex items-center justify-between">
-        <h1 className="font-display text-2xl font-bold tracking-tight text-cream">PartFinder</h1>
+      <header className="pt-safe px-5 pt-5 pb-2 flex items-center justify-between">
+        <div className="flex items-center gap-2.5">
+          <span className="w-9 h-9 rounded-lg bg-ink flex items-center justify-center" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFC20E" strokeWidth="2.6" strokeLinecap="round">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="m20 20-4-4" />
+            </svg>
+          </span>
+          <h1 className="font-display text-2xl font-bold text-ink">PartFinder</h1>
+        </div>
         <Link
           href="/profile"
-          className="w-10 h-10 rounded-full flex items-center justify-center"
-          style={{ background: "linear-gradient(135deg, #C9A158, #8b6f3d)", boxShadow: "0 0 0 2px rgba(201,161,88,0.2)" }}
+          aria-label="Your garage and account"
+          className="w-11 h-11 rounded-full flex items-center justify-center bg-surface border border-line"
         >
-          <span className="font-display text-sm font-bold text-charcoal">{initial || "•"}</span>
+          <span className="text-base font-bold text-ink">{initial || "?"}</span>
         </Link>
       </header>
 
       <main className="flex-1 pb-28">
-        {/* vehicle context bar — every search is scoped to the saved ride */}
+        {/* vehicle context bar: every search is scoped to the saved car */}
+        {vehicleLoading && <div className="mx-5 mt-3 h-[72px] rounded-2xl bg-sunken animate-pulse" />}
+
         {!vehicleLoading && vehicle && (
-          <>
-            <Link
-              href="/profile"
-              className="mx-6 mt-2 flex items-center gap-3 px-3.5 py-3 rounded-xl bg-surface border border-brass/30"
-            >
-              <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 bg-elevated">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9A158" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" />
-                  <circle cx="7" cy="17" r="2" />
-                  <path d="M9 17h6" />
-                  <circle cx="17" cy="17" r="2" />
-                </svg>
+          <Link
+            href="/profile"
+            className="mx-5 mt-3 flex items-center gap-3 px-4 py-3 min-h-[72px] rounded-2xl bg-surface border border-line"
+          >
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#141518" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
+              <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" />
+              <circle cx="7" cy="17" r="2" />
+              <path d="M9 17h6" />
+              <circle cx="17" cy="17" r="2" />
+            </svg>
+            <div className="flex-1 min-w-0">
+              <div className="text-[17px] font-semibold truncate text-ink">
+                {[vehicle.year, carName].filter(Boolean).join(" ")}
               </div>
-              <div className="flex-1 min-w-0">
-                <div className="text-[13px] font-semibold truncate text-cream">
-                  {[cap(vehicle.brand), cap(vehicle.name)].filter(Boolean).join(" ") || "Your ride"}
+              {(vehicle.model_code || vehicle.engine) && (
+                <div className="font-mono text-[13px] mt-0.5 text-ink-2 uppercase truncate">
+                  {[vehicle.model_code, vehicle.engine].filter(Boolean).join(" · ")}
                 </div>
-                <div className="font-mono text-[10px] mt-0.5 text-muted uppercase">
-                  {[vehicle.year, vehicle.model_code, vehicle.engine].filter(Boolean).join(" · ")}
-                </div>
-              </div>
-              <span className="font-mono text-[9px] tracking-widest uppercase px-1.5 py-0.5 rounded shrink-0 flex items-center gap-1 bg-live/10 text-live">
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
-                SAVED
-              </span>
-            </Link>
-            <p className="px-6 mt-1.5 text-[10px] text-subtle">
-              Your car's details are added to every search.
-            </p>
-          </>
+              )}
+            </div>
+            <span className="text-[15px] font-semibold text-ink underline underline-offset-4 shrink-0">Change</span>
+          </Link>
         )}
 
-        {/* no ride yet — send them to add one */}
+        {/* no car yet: send them to add one */}
         {!vehicleLoading && !vehicle && (
           <Link
             href="/onboarding"
-            className="mx-6 mt-2 flex items-center gap-3 px-3.5 py-3 rounded-xl border border-dashed border-subtle"
+            className="mx-5 mt-3 flex items-center gap-3 px-4 py-3 min-h-[72px] rounded-2xl bg-surface border-2 border-dashed border-line-strong"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9A158" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
-              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
-              <circle cx="12" cy="13" r="3" />
-            </svg>
+            <span className="w-11 h-11 rounded-xl bg-accent flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141518" strokeWidth="2.2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+            </span>
             <div className="flex-1">
-              <div className="text-[13px] font-semibold text-cream">Add your ride</div>
-              <div className="text-[10px] mt-0.5 text-muted">Scan the compliance plate so searches include your car's details.</div>
+              <div className="text-[17px] font-semibold text-ink">Add your car</div>
+              <div className="text-[15px] mt-0.5 text-ink-2">Scan the plate under the bonnet so every search fits your car.</div>
             </div>
           </Link>
         )}
 
         {/* the ask */}
-        <section className="px-6 mt-6">
-          <h2 className="font-display text-[26px] font-bold leading-tight text-cream">What part do you need?</h2>
-          <div className="mt-3 flex items-center gap-2 rounded-xl px-4 py-1.5 bg-surface border border-line focus-within:ring-2 focus-within:ring-brass">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6B6259" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
-            </svg>
-            <input
-              type="text"
-              value={partName}
-              onChange={(e) => setPartName(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter") handleSearch() }}
-              placeholder="Front brake pads, alternator, bumper…"
-              className="flex-1 min-w-0 bg-transparent py-2.5 text-[14px] text-cream placeholder:text-subtle focus:outline-none"
-            />
+        <section className="px-5 mt-7">
+          <h2 className="font-display text-[30px] font-bold leading-tight text-ink">What part do you need?</h2>
+          <p className="mt-1 text-base text-ink-2">
+            {vehicle ? `We search for parts that fit your ${cap(vehicle.name) || "car"}.` : "Type the part. Add your car for an exact fit."}
+          </p>
+          <div className="mt-4 flex items-stretch gap-2">
+            <label className="flex-1 min-w-0 flex items-center gap-2 h-14 rounded-xl px-4 bg-surface border-2 border-ink focus-within:ring-4 focus-within:ring-accent/60">
+              <span className="sr-only">Part name</span>
+              <input
+                type="text"
+                value={partName}
+                onChange={(e) => setPartName(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter") handleSearch() }}
+                placeholder="Brake pads, alternator…"
+                enterKeyHint="search"
+                className="flex-1 min-w-0 bg-transparent text-[17px] text-ink placeholder:text-ink-3 focus:outline-none"
+              />
+            </label>
             <button
               onClick={handleSearch}
               disabled={isLoading || !partName}
               aria-label="Search"
-              className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 bg-brass hover:bg-brass-light transition-colors active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="w-14 h-14 rounded-xl flex items-center justify-center shrink-0 bg-accent hover:bg-accent-hover transition-colors active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {isLoading ? (
-                <span className="w-4 h-4 border-2 border-charcoal/30 border-t-charcoal rounded-full animate-spin" />
+                <span className="w-5 h-5 border-[3px] border-ink/25 border-t-ink rounded-full animate-spin" />
               ) : (
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0F0E0D" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M5 12h14" />
-                  <path d="m12 5 7 7-7 7" />
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#141518" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="6.5" />
+                  <path d="m20 20-4-4" />
                 </svg>
               )}
             </button>
           </div>
-          <p className="mt-2 text-[11px] leading-snug text-muted">
-            One request → we WhatsApp every parts shop that stocks it. Quotes land in your{" "}
-            <Link href="/orders" className="text-brass">Inbox</Link>.
+          <p className="mt-2.5 text-[15px] leading-snug text-ink-2">
+            We ask parts shops that may have it. Their prices show up in your{" "}
+            <Link href="/orders" className="font-semibold text-ink underline underline-offset-4">Inbox</Link>.
           </p>
         </section>
 
         {/* not sure what it's called? */}
-        <section className="px-6 mt-4">
+        <section className="px-5 mt-5">
           <Link
             href="/identify"
-            className="flex items-center gap-3 px-3.5 py-3 rounded-xl bg-surface border border-line hover:border-brass/50 transition-colors"
+            className="flex items-center gap-3.5 p-4 rounded-2xl bg-ink text-white active:scale-[0.99] transition-transform"
           >
-            <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 bg-elevated">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9A158" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <span className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 bg-accent" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#141518" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
                 <circle cx="12" cy="13" r="3" />
               </svg>
-            </div>
+            </span>
             <div className="flex-1 min-w-0">
-              <div className="text-[13px] font-semibold text-cream">Don&apos;t know what it&apos;s called?</div>
-              <div className="text-[10px] mt-0.5 text-muted">Snap a photo or describe it. Get the name and part number.</div>
+              <div className="text-[17px] font-bold">Don&apos;t know what it&apos;s called?</div>
+              <div className="text-[15px] mt-0.5 text-white/80">Take a photo. We&apos;ll name it and find the part number.</div>
             </div>
           </Link>
         </section>
 
-        {/* category quick-picks */}
-        <section className="px-6 mt-6">
-          <div className="font-mono text-[10px] tracking-widest uppercase mb-2.5 text-subtle">COMMON ASKS</div>
-          <div className="grid grid-cols-3 gap-2">
-            {COMMON_ASKS.map(({ emoji, label, query }) => (
+        {/* quick picks */}
+        <section className="px-5 mt-7">
+          <h3 className="text-[17px] font-bold text-ink mb-3">{vehicle ? "Popular for your car" : "Popular parts"}</h3>
+          <div className="flex flex-wrap gap-2">
+            {COMMON_ASKS.map((query) => (
               <button
-                key={label}
+                key={query}
                 onClick={() => setPartName(query)}
-                className="rounded-xl px-2 py-3.5 text-center bg-surface border border-line hover:border-brass/50 transition-colors active:scale-[0.97]"
+                className={`h-11 px-4 rounded-full text-base font-medium border transition-colors active:scale-[0.97] ${
+                  partName === query ? "bg-ink text-white border-ink" : "bg-surface text-ink border-line hover:border-ink"
+                }`}
               >
-                <div className="text-[20px] leading-none mb-1.5">{emoji}</div>
-                <div className="text-[11px] font-medium text-cream">{label}</div>
+                {query}
               </button>
             ))}
           </div>
         </section>
 
         {/* Trinidad mark */}
-        <div
-          className="mx-6 mt-10 mb-2 h-[3px] rounded-full opacity-40"
-          style={{ background: "linear-gradient(135deg, #CE1126 0 33%, #000 33% 50%, #fff 50% 67%, #CE1126 67%)" }}
-        />
-        <p className="px-6 pb-4 text-center font-mono text-[10px] tracking-widest uppercase text-subtle">
-          Made in T&amp;T · Charlotte St to Chaguanas
-        </p>
+        <div className="mx-5 mt-12 flex items-center gap-3 text-[13px] text-ink-3">
+          <span className="flex h-2 w-10 rounded-full overflow-hidden" aria-hidden="true">
+            <span className="flex-1 bg-flag" /><span className="w-1 bg-white" /><span className="flex-1 bg-ink" /><span className="w-1 bg-white" /><span className="flex-1 bg-flag" />
+          </span>
+          Made in Trinidad and Tobago
+        </div>
       </main>
     </div>
   );
