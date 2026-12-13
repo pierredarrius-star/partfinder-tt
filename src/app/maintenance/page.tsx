@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import EarlBubble from '@/components/EarlBubble'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createBrowserSupabaseClient } from '@/lib/supabase'
@@ -191,19 +192,19 @@ export default function MaintenancePage() {
     <div className="flex flex-col min-h-screen bg-ground">
 
       {/* header: back to Garage + car context */}
-      <header className="pt-safe px-5 pt-3 pb-3 flex items-center gap-3 border-b border-line sticky top-0 bg-ground z-10">
+      <header className="mast pt-safe px-5 pt-3 pb-3 flex items-center gap-3  sticky top-0  z-10">
         <Link
           href="/profile"
-          className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 bg-surface border border-line"
+          className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0 border border-mast-line text-mast-ink"
           aria-label="Back to Garage"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141518" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="m15 18-6-6 6-6"/>
           </svg>
         </Link>
         <div className="flex-1 min-w-0">
-          <h1 className="font-display text-[24px] font-bold leading-tight text-ink">Maintenance</h1>
-          <div className="text-[14px] text-ink-2 truncate">
+          <h1 className="font-display text-[24px] font-semibold leading-tight text-mast-ink">Maintenance</h1>
+          <div className="text-[14px] text-mast-ink-2 truncate">
             {[titleCase(vehicle?.brand ?? null), titleCase(vehicle?.name ?? null), vehicle?.model_code?.toUpperCase()].filter(Boolean).join(' · ')}
           </div>
         </div>
@@ -212,20 +213,20 @@ export default function MaintenancePage() {
       <main className="flex-1 px-5 pb-28">
 
         {/* mileage */}
-        <section className="mt-4 flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-surface border border-line">
+        <section className="mt-4 flex items-center gap-3 px-4 py-3.5 rounded-xl bg-surface border border-line">
           <div className="flex-1 min-w-0">
             <div className="text-[15px] text-ink-2">Mileage</div>
-            <div className="text-[22px] font-bold text-ink tabular-nums">
+            <div className="text-[22px] font-semibold text-ink tabular-nums">
               {vehicle?.mileage_km != null ? `${vehicle.mileage_km.toLocaleString()} km` : 'Not added yet'}
             </div>
           </div>
           <OdometerScanButton
-            className="w-12 h-12 rounded-xl bg-sunken shrink-0"
+            className="w-12 h-12 rounded-lg bg-sunken shrink-0"
             onReading={km => { setMileagePrefill(String(km)); setMileageOpen(true) }}
           />
           <button
             onClick={() => { setMileagePrefill(null); setMileageOpen(true) }}
-            className="h-12 px-4 rounded-xl bg-ink text-white text-base font-semibold shrink-0"
+            className="h-12 px-4 rounded-lg bg-ink text-ground text-base font-semibold shrink-0"
           >
             Update
           </button>
@@ -235,13 +236,13 @@ export default function MaintenancePage() {
         {vehicle && mileageIsStale(vehicle.mileage_updated_at) && (
           <button
             onClick={() => setMileageOpen(true)}
-            className="w-full mt-2 rounded-2xl px-4 py-3 text-left bg-due-bg"
+            className="w-full mt-2 rounded-xl px-4 py-3 text-left bg-due-bg"
           >
             <span className="text-[15px] text-due leading-snug">
               {vehicle.mileage_updated_at
                 ? <>Mileage was last updated {fmtDate(vehicle.mileage_updated_at.slice(0, 10))}. A new reading keeps the dates below accurate.</>
                 : <>Add your current mileage. It&apos;s what lets us work out when each service is due.</>}
-              {' '}<span className="font-bold underline underline-offset-4">Update it</span>
+              {' '}<span className="font-semibold underline underline-offset-4">Update it</span>
             </span>
           </button>
         )}
@@ -249,9 +250,9 @@ export default function MaintenancePage() {
         {/* log a task: the only input this page needs is what and when */}
         <button
           onClick={() => setLogOpen(true)}
-          className="w-full mt-4 h-14 flex items-center justify-center gap-2 rounded-xl font-bold text-[17px] bg-accent hover:bg-accent-hover text-ink transition-colors active:scale-[0.98]"
+          className="w-full mt-4 h-14 flex items-center justify-center gap-2 rounded-lg font-semibold text-[17px] bg-accent hover:bg-accent-hover text-ink transition-colors active:scale-[0.98]"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M5 12h14"/><path d="M12 5v14"/>
           </svg>
           Log a service
@@ -263,12 +264,12 @@ export default function MaintenancePage() {
 
         {/* service tracker: predictions from the owner's own records */}
         <section className="pt-6">
-          <h2 className="text-[19px] font-bold mb-2.5 text-ink">Coming up</h2>
+          <h2 className="font-display text-[20px] font-semibold text-ink border-t-2 border-ink pt-2 mb-2.5">Coming up</h2>
           {(vehicle ? trackedServicesFor(vehicle) : []).map(svc => {
             const p = vehicle ? predictService(svc, tasks, vehicle) : null
             if (!p) return null
             return (
-              <div key={svc.key} className="rounded-2xl px-4 py-3.5 mb-2 bg-surface border border-line">
+              <div key={svc.key} className="rounded-xl px-4 py-3.5 mb-2 bg-surface border border-line">
                 <div className="flex items-center justify-between gap-3">
                   <div className="text-[17px] font-semibold text-ink">{svc.label}</div>
                   {p.status === 'overdue' && (
@@ -313,7 +314,7 @@ export default function MaintenancePage() {
 
         {/* needs attention */}
         <section className="pt-6">
-          <h2 className="text-[19px] font-bold mb-2.5 text-ink">Needs attention</h2>
+          <h2 className="font-display text-[20px] font-semibold text-ink border-t-2 border-ink pt-2 mb-2.5">Needs attention</h2>
 
           {pending.length === 0 && (
             <p className="text-base text-ink-2 py-1">Nothing due. Log upcoming work and we&apos;ll remind you.</p>
@@ -324,7 +325,7 @@ export default function MaintenancePage() {
             return (
               <div
                 key={t.id}
-                className={`rounded-2xl px-4 py-3.5 mb-2 flex items-center justify-between gap-3 bg-surface border-2 ${s === 'overdue' ? 'border-danger/40' : 'border-due/30'}`}
+                className={`rounded-xl px-4 py-3.5 mb-2 flex items-center justify-between gap-3 bg-surface border-2 ${s === 'overdue' ? 'border-danger/40' : 'border-due/30'}`}
               >
                 <div className="min-w-0">
                   <div className="text-[17px] font-semibold text-ink truncate">{t.task}</div>
@@ -336,9 +337,9 @@ export default function MaintenancePage() {
                 </div>
                 <button
                   onClick={() => { setDoneOdometer(''); setDoneTarget(t) }}
-                  className="shrink-0 h-12 px-4 rounded-xl text-base font-semibold bg-ink text-white active:scale-95 flex items-center gap-1.5"
+                  className="shrink-0 h-12 px-4 rounded-lg text-base font-semibold bg-ink text-ground active:scale-95 flex items-center gap-1.5"
                 >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
                   Done
                 </button>
               </div>
@@ -347,27 +348,27 @@ export default function MaintenancePage() {
 
           {/* the bridge back to the app's core: a due task can become a search */}
           {pending.length > 0 && (
-            <Link href="/" className="w-full flex items-center justify-between gap-2 rounded-2xl px-4 min-h-[56px] mb-2 bg-surface border border-line">
+            <Link href="/" className="w-full flex items-center justify-between gap-2 rounded-xl px-4 min-h-[56px] mb-2 bg-surface border border-line">
               <span className="text-base font-semibold text-ink">Need parts for these? Search for them</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#141518" strokeWidth="2.2" strokeLinecap="round" className="shrink-0" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#18160F" strokeWidth="2" strokeLinecap="round" className="shrink-0" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
             </Link>
           )}
         </section>
 
         {/* history: flat list, newest first */}
         <section className="pt-6">
-          <h2 className="text-[19px] font-bold mb-2.5 text-ink">History</h2>
+          <h2 className="font-display text-[20px] font-semibold text-ink border-t-2 border-ink pt-2 mb-2.5">History</h2>
 
           {history.length === 0 && (
             <p className="text-base text-ink-2 py-1">Nothing logged yet. Start with your last oil change.</p>
           )}
 
           {history.length > 0 && (
-            <div className="rounded-2xl overflow-hidden bg-surface border border-line">
+            <div className="rounded-xl overflow-hidden bg-surface border border-line">
               {history.map((t, i) => (
                 <div key={t.id} className={`flex items-center justify-between pl-4 pr-1 min-h-[56px] ${i > 0 ? 'border-t border-line' : ''}`}>
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1B6B35" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D6233" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
                       <path d="M20 6 9 17l-5-5"/>
                     </svg>
                     <span className="text-base text-ink truncate">{t.task}</span>
@@ -376,10 +377,10 @@ export default function MaintenancePage() {
                     <span className="text-[14px] text-ink-2">{fmtDate(t.done_at, true)}</span>
                     <button
                       onClick={() => handleDeleteTask(t)}
-                      className="w-11 h-11 flex items-center justify-center rounded-xl text-ink-3 hover:text-danger hover:bg-danger-bg transition-colors"
+                      className="w-11 h-11 flex items-center justify-center rounded-lg text-ink-3 hover:text-danger hover:bg-danger-bg transition-colors"
                       aria-label={`Delete ${t.task}`}
                     >
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                       </svg>
                     </button>
@@ -390,9 +391,13 @@ export default function MaintenancePage() {
           )}
 
           {history.length > 0 && (
-            <p className="mt-3 text-center text-[14px] leading-relaxed text-ink-3">
-              Earl reads this list. Ask him &ldquo;When did I last change my oil?&rdquo;
-            </p>
+            <div className="mt-5">
+              <EarlBubble
+                line="I read this list too. Ask me “When did I last change my oil?”"
+                action="Ask Earl"
+                href="/profile?earl=1"
+              />
+            </div>
           )}
         </section>
       </main>
@@ -401,9 +406,9 @@ export default function MaintenancePage() {
       {logOpen && (
         <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true" aria-label="Log a service">
           <div className="absolute inset-0 bg-ink/50" onClick={() => { if (!saving) setLogOpen(false) }} />
-          <div className="relative w-full max-w-md bg-surface rounded-t-3xl pt-4 pb-8 px-5 shadow-2xl">
+          <div className="relative w-full max-w-md bg-surface rounded-t-2xl pt-4 pb-8 px-5 shadow-[0_-8px_24px_rgba(24,22,15,0.12)]">
             <div className="w-10 h-1.5 bg-line rounded-full mx-auto mb-5" />
-            <h3 className="font-display text-2xl font-bold text-ink mb-4">Log a service</h3>
+            <h3 className="font-display text-2xl font-semibold text-ink mb-4">Log a service</h3>
 
             <label className="block">
               <span className="block text-[15px] font-semibold text-ink mb-1.5">What was done</span>
@@ -413,7 +418,7 @@ export default function MaintenancePage() {
                 onChange={e => setTaskName(e.target.value)}
                 placeholder="e.g. Oil change, front brake pads"
                 autoFocus
-                className="w-full rounded-xl px-4 h-14 text-[17px] bg-surface border border-line-strong text-ink placeholder:text-ink-3 focus:outline-none focus:border-ink focus:ring-4 focus:ring-accent/60"
+                className="w-full rounded-lg px-4 h-14 text-[17px] bg-surface border border-line-strong text-ink placeholder:text-ink-3 focus:outline-none focus:border-ink focus:ring-4 focus:ring-accent/60"
               />
             </label>
 
@@ -423,7 +428,7 @@ export default function MaintenancePage() {
                 type="date"
                 value={taskDate}
                 onChange={e => setTaskDate(e.target.value)}
-                className="w-full rounded-xl px-4 h-14 text-[17px] bg-surface border border-line-strong text-ink placeholder:text-ink-3 focus:outline-none focus:border-ink focus:ring-4 focus:ring-accent/60"
+                className="w-full rounded-lg px-4 h-14 text-[17px] bg-surface border border-line-strong text-ink placeholder:text-ink-3 focus:outline-none focus:border-ink focus:ring-4 focus:ring-accent/60"
               />
             </label>
 
@@ -435,7 +440,7 @@ export default function MaintenancePage() {
             >
               <span className={`w-6 h-6 rounded-md flex items-center justify-center border-2 transition-colors ${taskDone ? 'bg-ink border-ink' : 'border-line-strong bg-surface'}`}>
                 {taskDone && (
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M20 6 9 17l-5-5"/>
                   </svg>
                 )}
@@ -452,7 +457,7 @@ export default function MaintenancePage() {
                   value={taskOdometer}
                   onChange={e => setTaskOdometer(e.target.value)}
                   placeholder="e.g. 87420"
-                  className="w-full rounded-xl px-4 h-14 text-[17px] bg-surface border border-line-strong text-ink placeholder:text-ink-3 focus:outline-none focus:border-ink focus:ring-4 focus:ring-accent/60"
+                  className="w-full rounded-lg px-4 h-14 text-[17px] bg-surface border border-line-strong text-ink placeholder:text-ink-3 focus:outline-none focus:border-ink focus:ring-4 focus:ring-accent/60"
                 />
                 <span className="block mt-1.5 text-[14px] text-ink-3">This is what lets us work out the next due date.</span>
               </label>
@@ -462,14 +467,14 @@ export default function MaintenancePage() {
               <button
                 onClick={handleLogTask}
                 disabled={!taskName.trim() || saving}
-                className="flex-1 h-14 rounded-xl font-bold text-[17px] bg-accent hover:bg-accent-hover text-ink transition-colors active:scale-[0.98] disabled:opacity-40"
+                className="flex-1 h-14 rounded-lg font-semibold text-[17px] bg-accent hover:bg-accent-hover text-ink transition-colors active:scale-[0.98] disabled:opacity-40"
               >
                 {saving ? 'Saving…' : 'Save'}
               </button>
               <button
                 onClick={() => setLogOpen(false)}
                 disabled={saving}
-                className="px-6 h-14 rounded-xl font-semibold text-[17px] bg-surface border border-line text-ink transition-colors active:scale-[0.98]"
+                className="px-6 h-14 rounded-lg font-semibold text-[17px] bg-surface border border-line text-ink transition-colors active:scale-[0.98]"
               >
                 Cancel
               </button>
@@ -482,9 +487,9 @@ export default function MaintenancePage() {
       {doneTarget && (
         <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true" aria-label={`Mark ${doneTarget.task} done`}>
           <div className="absolute inset-0 bg-ink/50" onClick={() => { if (!doneSaving) setDoneTarget(null) }} />
-          <div className="relative w-full max-w-md bg-surface rounded-t-3xl pt-4 pb-8 px-5 shadow-2xl">
+          <div className="relative w-full max-w-md bg-surface rounded-t-2xl pt-4 pb-8 px-5 shadow-[0_-8px_24px_rgba(24,22,15,0.12)]">
             <div className="w-10 h-1.5 bg-line rounded-full mx-auto mb-5" />
-            <h3 className="font-display text-2xl font-bold text-ink mb-1">Mark &ldquo;{doneTarget.task}&rdquo; done</h3>
+            <h3 className="font-display text-2xl font-semibold text-ink mb-1">Mark &ldquo;{doneTarget.task}&rdquo; done</h3>
             <p className="text-base text-ink-2 mb-4">What&apos;s the mileage now? It helps us work out the next due date.</p>
             <div className="flex items-center gap-2">
               <input
@@ -495,25 +500,25 @@ export default function MaintenancePage() {
                 placeholder={vehicle?.mileage_km ? `e.g. ${vehicle.mileage_km.toLocaleString()}` : 'e.g. 87420'}
                 autoFocus
                 aria-label="Mileage in km"
-                className="flex-1 min-w-0 rounded-xl px-4 h-14 text-[17px] bg-surface border border-line-strong text-ink placeholder:text-ink-3 focus:outline-none focus:border-ink focus:ring-4 focus:ring-accent/60"
+                className="flex-1 min-w-0 rounded-lg px-4 h-14 text-[17px] bg-surface border border-line-strong text-ink placeholder:text-ink-3 focus:outline-none focus:border-ink focus:ring-4 focus:ring-accent/60"
               />
               <OdometerScanButton
                 onReading={km => setDoneOdometer(String(km))}
-                className="w-14 h-14 rounded-xl bg-sunken shrink-0"
+                className="w-14 h-14 rounded-lg bg-sunken shrink-0"
               />
             </div>
             <div className="flex gap-3 mt-4">
               <button
                 onClick={handleMarkDone}
                 disabled={doneSaving}
-                className="flex-1 h-14 rounded-xl font-bold text-[17px] bg-accent hover:bg-accent-hover text-ink transition-colors active:scale-[0.98] disabled:opacity-60"
+                className="flex-1 h-14 rounded-lg font-semibold text-[17px] bg-accent hover:bg-accent-hover text-ink transition-colors active:scale-[0.98] disabled:opacity-60"
               >
                 {doneSaving ? 'Saving…' : doneOdometer.trim() ? 'Mark done' : 'Mark done without mileage'}
               </button>
               <button
                 onClick={() => setDoneTarget(null)}
                 disabled={doneSaving}
-                className="px-6 h-14 rounded-xl font-semibold text-[17px] bg-surface border border-line text-ink transition-colors active:scale-[0.98]"
+                className="px-6 h-14 rounded-lg font-semibold text-[17px] bg-surface border border-line text-ink transition-colors active:scale-[0.98]"
               >
                 Cancel
               </button>

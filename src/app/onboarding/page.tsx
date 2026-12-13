@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { createBrowserSupabaseClient } from '@/lib/supabase'
 
 const CheckIcon = () => (
-  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
+  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <polyline points="20 6 9 17 4 12"/>
   </svg>
 )
@@ -83,14 +83,14 @@ export default function OnboardingPage() {
   }
 
   function inputClass(field: string) {
-    return `w-full rounded-xl px-4 py-3 text-sm text-[#F5F1EA] placeholder:text-[#6B6259] focus:outline-none focus:ring-2 border transition-colors ${
+    return `w-full rounded-lg px-4 py-3 text-sm text-ink placeholder:text-ink-3 focus:outline-none focus:ring-2 border transition-colors ${
       scannedFields.has(field)
-        ? 'bg-[#5DBB7C]/10 border-[#5DBB7C] ring-1 ring-[#5DBB7C] focus:ring-[#5DBB7C]'
-        : 'bg-[#1C1A17] border-[#3A352D] focus:ring-[#C9A158] focus:border-transparent'
+        ? 'bg-ok/10 border-ok ring-1 ring-ok focus:ring-ok'
+        : 'bg-surface border-line focus:ring-ink focus:border-transparent'
     }`
   }
 
-  const labelClass = 'block font-mono text-[10px] font-semibold text-[#6B6259] uppercase tracking-[0.15em] mb-1.5'
+  const labelClass = 'block text-[13px] font-medium text-ink-2 mb-1.5'
 
   async function handleDecode() {
     const trimmed = vin.trim()
@@ -360,7 +360,7 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#0F0E0D]">
+    <div className="flex flex-col min-h-screen bg-ground">
 
       {/* Hidden file inputs */}
       <input
@@ -386,46 +386,46 @@ export default function OnboardingPage() {
             className="absolute inset-0 bg-black/60 backdrop-blur-sm"
             onClick={() => { if (!scanLoading) setShowScanModal(false) }}
           />
-          <div className="relative w-full max-w-md bg-[#1C1A17] border-t border-[#3A352D] rounded-t-3xl pt-5 pb-10 shadow-2xl">
-            <div className="w-10 h-1 bg-[#3A352D] rounded-full mx-auto mb-5" />
+          <div className="relative w-full max-w-md bg-surface border-t border-line rounded-t-2xl pt-5 pb-10 shadow-[0_-8px_24px_rgba(24,22,15,0.12)]">
+            <div className="w-10 h-1 bg-line rounded-full mx-auto mb-5" />
 
             <div className="px-5">
-              <h3 className="text-lg font-bold text-[#F5F1EA]">Scan compliance plate</h3>
-              <p className="text-sm text-[#9C948A] mt-1 mb-6">Take a photo of your vehicle&apos;s compliance plate — everything fills in for you</p>
+              <h3 className="text-lg font-semibold text-ink">Scan compliance plate</h3>
+              <p className="text-sm text-ink-2 mt-1 mb-6">Take a photo of your vehicle&apos;s compliance plate — everything fills in for you</p>
 
               {scanError && (
-                <div className="mb-5 p-3 bg-[#CE1126]/10 border border-[#CE1126]/30 rounded-xl">
-                  <p className="text-sm text-[#E05A6B] font-medium">{scanError}</p>
+                <div className="mb-5 p-3 bg-flag/10 border border-flag/30 rounded-lg">
+                  <p className="text-sm text-danger font-medium">{scanError}</p>
                 </div>
               )}
 
               {scanLoading ? (
                 <div className="flex flex-col items-center py-8 gap-3">
-                  <div className="w-10 h-10 border-4 border-[#3A352D] border-t-[#C9A158] rounded-full animate-spin" />
-                  <p className="text-sm text-[#9C948A] font-medium">Reading plate…</p>
+                  <div className="w-10 h-10 border-4 border-line border-t-ink rounded-full animate-spin" />
+                  <p className="text-sm text-ink-2 font-medium">Reading plate…</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-2 gap-3">
                   <button
                     onClick={() => cameraInputRef.current?.click()}
-                    className="flex flex-col items-center gap-3 py-6 bg-[#0F0E0D] rounded-2xl border border-[#3A352D] hover:border-[#C9A158] transition-colors active:scale-[0.97]"
+                    className="flex flex-col items-center gap-3 py-6 bg-ground rounded-xl border border-line hover:border-ink transition-colors active:scale-[0.97]"
                   >
-                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#C9A158" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#18160F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
                       <circle cx="12" cy="13" r="4"/>
                     </svg>
-                    <span className="text-sm font-semibold text-[#F5F1EA]">Take photo</span>
+                    <span className="text-sm font-semibold text-ink">Take photo</span>
                   </button>
                   <button
                     onClick={() => uploadInputRef.current?.click()}
-                    className="flex flex-col items-center gap-3 py-6 bg-[#0F0E0D] rounded-2xl border border-[#3A352D] hover:border-[#C9A158] transition-colors active:scale-[0.97]"
+                    className="flex flex-col items-center gap-3 py-6 bg-ground rounded-xl border border-line hover:border-ink transition-colors active:scale-[0.97]"
                   >
-                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#C9A158" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#18160F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
                       <circle cx="8.5" cy="8.5" r="1.5"/>
                       <polyline points="21 15 16 10 5 21"/>
                     </svg>
-                    <span className="text-sm font-semibold text-[#F5F1EA]">Choose photo</span>
+                    <span className="text-sm font-semibold text-ink">Choose photo</span>
                   </button>
                 </div>
               )}
@@ -433,7 +433,7 @@ export default function OnboardingPage() {
               {!scanLoading && (
                 <button
                   onClick={() => setShowScanModal(false)}
-                  className="w-full mt-4 py-3 text-sm font-semibold text-[#6B6259] hover:text-[#9C948A] transition-colors"
+                  className="w-full mt-4 py-3 text-sm font-semibold text-ink-3 hover:text-ink-2 transition-colors"
                 >
                   Cancel
                 </button>
@@ -450,13 +450,13 @@ export default function OnboardingPage() {
             className="absolute inset-0 bg-black/60 backdrop-blur-sm"
             onClick={() => setShowInfo(false)}
           />
-          <div className="relative w-full max-w-md bg-white rounded-t-3xl pt-5 pb-10 shadow-2xl overflow-y-auto max-h-[90vh]">
-            <div className="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-5" />
+          <div className="relative w-full max-w-md bg-surface rounded-t-2xl pt-5 pb-10 shadow-[0_-8px_24px_rgba(24,22,15,0.12)] overflow-y-auto max-h-[90vh]">
+            <div className="w-10 h-1 bg-sunken rounded-full mx-auto mb-5" />
 
             <div className="flex flex-col items-center gap-4 px-4 py-2">
               <div className="text-center">
-                <h3 className="text-lg font-semibold text-slate-800">Where to find your VIN / plate</h3>
-                <p className="text-sm text-slate-500 mt-1">The 4 most common locations</p>
+                <h3 className="text-lg font-semibold text-ink">Where to find your VIN / plate</h3>
+                <p className="text-sm text-ink-3 mt-1">The 4 most common locations</p>
               </div>
 
               <div className="relative w-full max-w-md">
@@ -469,32 +469,32 @@ export default function OnboardingPage() {
                 {/* Marker 1: Front of frame */}
                 <div className="absolute" style={{ left: '22%', top: '70%' }}>
                   <div className="relative">
-                    <div className="w-4 h-4 rounded-full bg-red-600 border-2 border-white shadow-md" />
-                    <div className="absolute -top-2 -left-2 w-8 h-8 rounded-full bg-red-600 opacity-30 animate-ping" />
+                    <div className="w-4 h-4 rounded-full bg-danger border-2 border-surface" />
+                    <div className="absolute -top-2 -left-2 w-8 h-8 rounded-full border-2 border-danger/50" />
                   </div>
                 </div>
 
                 {/* Marker 2: Engine bay */}
                 <div className="absolute" style={{ left: '32%', top: '52%' }}>
                   <div className="relative">
-                    <div className="w-4 h-4 rounded-full bg-red-600 border-2 border-white shadow-md" />
-                    <div className="absolute -top-2 -left-2 w-8 h-8 rounded-full bg-red-600 opacity-30 animate-ping" />
+                    <div className="w-4 h-4 rounded-full bg-danger border-2 border-surface" />
+                    <div className="absolute -top-2 -left-2 w-8 h-8 rounded-full border-2 border-danger/50" />
                   </div>
                 </div>
 
                 {/* Marker 3: Driver's dash */}
                 <div className="absolute" style={{ left: '52%', top: '38%' }}>
                   <div className="relative">
-                    <div className="w-4 h-4 rounded-full bg-red-600 border-2 border-white shadow-md" />
-                    <div className="absolute -top-2 -left-2 w-8 h-8 rounded-full bg-red-600 opacity-30 animate-ping" />
+                    <div className="w-4 h-4 rounded-full bg-danger border-2 border-surface" />
+                    <div className="absolute -top-2 -left-2 w-8 h-8 rounded-full border-2 border-danger/50" />
                   </div>
                 </div>
 
                 {/* Marker 4: Driver's door jamb */}
                 <div className="absolute" style={{ left: '64%', top: '58%' }}>
                   <div className="relative">
-                    <div className="w-4 h-4 rounded-full bg-red-600 border-2 border-white shadow-md" />
-                    <div className="absolute -top-2 -left-2 w-8 h-8 rounded-full bg-red-600 opacity-30 animate-ping" />
+                    <div className="w-4 h-4 rounded-full bg-danger border-2 border-surface" />
+                    <div className="absolute -top-2 -left-2 w-8 h-8 rounded-full border-2 border-danger/50" />
                   </div>
                 </div>
               </div>
@@ -507,22 +507,22 @@ export default function OnboardingPage() {
                   { n: 4, label: "Driver's door jamb", sub: 'Open driver door, look at the frame' },
                 ].map(({ n, label, sub }) => (
                   <div key={n} className="flex items-start gap-3">
-                    <span className="flex-shrink-0 w-6 h-6 rounded-full bg-red-600 text-white text-xs font-semibold flex items-center justify-center">{n}</span>
+                    <span className="flex-shrink-0 w-6 h-6 rounded-full bg-danger text-ground text-xs font-semibold flex items-center justify-center">{n}</span>
                     <div>
-                      <div className="font-medium text-slate-800">{label}</div>
-                      <div className="text-xs text-slate-500">{sub}</div>
+                      <div className="font-medium text-ink">{label}</div>
+                      <div className="text-xs text-ink-3">{sub}</div>
                     </div>
                   </div>
                 ))}
               </div>
 
-              <p className="text-xs text-slate-400 text-center mt-2">Can&apos;t find it? Check your vehicle title or insurance card.</p>
+              <p className="text-xs text-ink-3 text-center mt-2">Can&apos;t find it? Check your vehicle title or insurance card.</p>
             </div>
 
             <div className="px-4 mt-4">
               <button
                 onClick={() => setShowInfo(false)}
-                className="w-full bg-[#C9A158] hover:bg-[#D9B26A] text-[#0F0E0D] font-bold py-3.5 rounded-2xl transition-colors active:scale-[0.98]"
+                className="w-full bg-accent hover:bg-accent-hover text-ink font-semibold py-3.5 rounded-xl transition-colors active:scale-[0.98]"
               >
                 Got it
               </button>
@@ -537,7 +537,7 @@ export default function OnboardingPage() {
           {step > 1 ? (
             <button
               onClick={() => setStep(prev => (prev === 3 ? 2 : 1))}
-              className="text-[#9C948A] hover:text-[#F5F1EA] transition-colors"
+              className="text-ink-2 hover:text-ink transition-colors"
               aria-label="Back"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
@@ -545,13 +545,13 @@ export default function OnboardingPage() {
           ) : (
             <span className="w-[18px]" />
           )}
-          <div className="flex-1 h-[3px] rounded-full bg-[#2A2722] overflow-hidden">
+          <div className="flex-1 h-[3px] rounded-full bg-sunken overflow-hidden">
             <div
-              className="h-full rounded-full bg-[#C9A158] transition-all duration-300"
+              className="h-full rounded-full bg-ink transition-colors duration-300"
               style={{ width: `${(step / 3) * 100}%` }}
             />
           </div>
-          <span className="font-mono text-[10px] text-[#6B6259]">{step}/3</span>
+          <span className="font-mono text-[10px] text-ink-3">{step}/3</span>
         </div>
       </header>
 
@@ -560,8 +560,8 @@ export default function OnboardingPage() {
         {/* ── Step 1 · Name ── */}
         {step === 1 && (
           <>
-            <h1 className="text-[26px] font-bold leading-tight text-[#F5F1EA] tracking-tight">What should we call you?</h1>
-            <p className="text-[13px] mt-2.5 leading-relaxed text-[#9C948A]">
+            <h1 className="text-[26px] font-semibold leading-tight text-ink tracking-tight">What should we call you?</h1>
+            <p className="text-[13px] mt-2.5 leading-relaxed text-ink-2">
               This is the name shops will see when you reserve a part.
             </p>
 
@@ -571,14 +571,14 @@ export default function OnboardingPage() {
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               autoFocus
-              className="mt-7 w-full rounded-xl px-4 py-3.5 text-base bg-[#1C1A17] border border-[#3A352D] text-[#F5F1EA] placeholder:text-[#6B6259] focus:outline-none focus:ring-2 focus:ring-[#C9A158] focus:border-transparent"
+              className="mt-7 w-full rounded-lg px-4 py-3.5 text-base bg-surface border border-line text-ink placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-ink focus:border-transparent"
             />
 
             <div className="flex-1" />
             <button
               onClick={() => setStep(2)}
               disabled={!fullName.trim()}
-              className="w-full py-3.5 rounded-xl font-semibold text-[15px] bg-[#C9A158] hover:bg-[#D9B26A] text-[#0F0E0D] transition-colors active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+              className="w-full py-3.5 rounded-lg font-semibold text-[15px] bg-accent hover:bg-accent-hover text-ink transition-colors active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
             >
               Next
             </button>
@@ -588,9 +588,9 @@ export default function OnboardingPage() {
         {/* ── Step 2 · Phone number ── */}
         {step === 2 && (
           <>
-            <h1 className="text-[26px] font-bold leading-tight text-[#F5F1EA] tracking-tight">What&apos;s your phone number?</h1>
-            <p className="text-[13px] mt-2.5 leading-relaxed text-[#9C948A]">
-              Shops <span className="text-[#F5F1EA] font-semibold">never</span> see your number — replies come back through PartFinder.
+            <h1 className="text-[26px] font-semibold leading-tight text-ink tracking-tight">What&apos;s your phone number?</h1>
+            <p className="text-[13px] mt-2.5 leading-relaxed text-ink-2">
+              Shops <span className="text-ink font-semibold">never</span> see your number — replies come back through PartFinder.
             </p>
 
             <input
@@ -599,14 +599,14 @@ export default function OnboardingPage() {
               value={whatsappNumber}
               onChange={(e) => setWhatsappNumber(e.target.value)}
               autoFocus
-              className="mt-7 w-full rounded-xl px-4 py-3.5 text-base font-mono bg-[#1C1A17] border border-[#3A352D] text-[#F5F1EA] placeholder:text-[#6B6259] focus:outline-none focus:ring-2 focus:ring-[#C9A158] focus:border-transparent"
+              className="mt-7 w-full rounded-lg px-4 py-3.5 text-base font-mono bg-surface border border-line text-ink placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-ink focus:border-transparent"
             />
 
             <div className="flex-1" />
             <button
               onClick={() => setStep(3)}
               disabled={!whatsappNumber.trim()}
-              className="w-full py-3.5 rounded-xl font-semibold text-[15px] bg-[#C9A158] hover:bg-[#D9B26A] text-[#0F0E0D] transition-colors active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+              className="w-full py-3.5 rounded-lg font-semibold text-[15px] bg-accent hover:bg-accent-hover text-ink transition-colors active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
             >
               Next
             </button>
@@ -616,22 +616,21 @@ export default function OnboardingPage() {
         {/* ── Step 3 · The ride ── */}
         {step === 3 && (
           <>
-            <h1 className="text-[26px] font-bold leading-tight text-[#F5F1EA] tracking-tight">Last thing — your ride.</h1>
-            <p className="text-[13px] mt-2.5 leading-relaxed text-[#9C948A]">
+            <h1 className="text-[26px] font-semibold leading-tight text-ink tracking-tight">Last thing — your ride.</h1>
+            <p className="text-[13px] mt-2.5 leading-relaxed text-ink-2">
               Every part you search will be checked against this car. One car per account for now.
             </p>
 
             {/* plate scan — the hero move */}
             <button
               onClick={() => { setScanError(null); setShowScanModal(true) }}
-              className="mt-7 rounded-2xl px-5 py-7 text-center border border-dashed border-[#C9A158] transition-colors hover:bg-[#C9A158]/5 active:scale-[0.99]"
-              style={{ background: 'linear-gradient(160deg, rgba(201,161,88,0.10), rgba(201,161,88,0.02) 60%)' }}
+              className="mt-7 rounded-xl px-5 py-7 text-center bg-surface border border-dashed border-line-strong transition-colors hover:bg-sunken active:scale-[0.99]"
             >
-              <svg className="mx-auto mb-3" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#C9A158" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <svg className="mx-auto mb-3" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#18160F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>
               </svg>
-              <span className="block text-[15px] font-semibold text-[#F5F1EA]">Scan the compliance plate</span>
-              <span className="block text-[11px] mt-1.5 leading-snug text-[#9C948A]">
+              <span className="block text-[15px] font-semibold text-ink">Scan the compliance plate</span>
+              <span className="block text-[11px] mt-1.5 leading-snug text-ink-2">
                 The metal plate in the engine bay or door jamb.<br />Everything fills in by itself — 10 seconds.
               </span>
             </button>
@@ -639,14 +638,14 @@ export default function OnboardingPage() {
             <div className="flex items-center justify-center gap-4 mt-3">
               <button
                 onClick={() => setShowInfo(true)}
-                className="text-[11px] font-semibold text-[#6B6259] hover:text-[#9C948A] transition-colors"
+                className="text-[11px] font-semibold text-ink-3 hover:text-ink-2 transition-colors"
               >
                 Where&apos;s the plate?
               </button>
               {!showManualForm && (
                 <button
                   onClick={() => setShowManualForm(true)}
-                  className="text-[11px] font-semibold text-[#C9A158] hover:text-[#D9B26A] transition-colors"
+                  className="text-[11px] font-semibold text-accent-ink underline underline-offset-2 hover:text-ink transition-colors"
                 >
                   Type it in instead
                 </button>
@@ -682,91 +681,91 @@ export default function OnboardingPage() {
                       onMouseDown={() => { decodeMouseDownRef.current = true }}
                       onClick={handleDecode}
                       disabled={vin.trim().length < 9 || decodeStatus === 'loading'}
-                      className="w-full sm:w-auto flex-shrink-0 px-3 py-3 bg-[#C9A158] hover:bg-[#D9B26A] text-[#0F0E0D] text-sm font-semibold rounded-xl transition-colors disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.97] flex items-center justify-center gap-1.5"
+                      className="w-full sm:w-auto flex-shrink-0 px-3 py-3 bg-accent hover:bg-accent-hover text-ink text-sm font-semibold rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.97] flex items-center justify-center gap-1.5"
                     >
                       {decodeStatus === 'loading' ? (
                         <>
-                          <span className="w-3.5 h-3.5 border-2 border-[#0F0E0D]/30 border-t-[#0F0E0D] rounded-full animate-spin" />
+                          <span className="w-3.5 h-3.5 border-2 border-ground/30 border-t-ground rounded-full animate-spin" />
                           <span>Decoding…</span>
                         </>
                       ) : 'Decode'}
                     </button>
                   </div>
 
-                  <p className="mt-2 text-xs text-[#9C948A] bg-[#1C1A17] border border-[#3A352D] rounded-lg px-3 py-2 leading-relaxed">
-                    💡 Add your VIN or frame number and Earl can pull your car&apos;s exact parts list — real OEM part numbers, ready the moment you ask.
+                  <p className="mt-2 text-xs text-ink-2 bg-surface border border-line rounded-lg px-3 py-2 leading-relaxed">
+                    Add your VIN or frame number and Earl can pull your car&apos;s exact parts list, with the maker&apos;s own part numbers.
                   </p>
 
                   {scannedFields.has('vin') && (
-                    <span className="mt-1 text-xs text-[#5DBB7C] font-semibold flex items-center gap-1"><CheckIcon /> Auto-filled</span>
+                    <span className="mt-1 text-xs text-ok font-semibold flex items-center gap-1"><CheckIcon /> Auto-filled</span>
                   )}
 
                   {/* Decoder error */}
                   {decodeStatus === 'error' && decodeError && (
-                    <p className="mt-2 text-xs text-[#E05A6B] font-medium">{decodeError}</p>
+                    <p className="mt-2 text-xs text-danger font-medium">{decodeError}</p>
                   )}
 
                   {/* Applied confirmation */}
                   {decodeApplied && (
-                    <p className="mt-2 text-xs text-[#5DBB7C] font-semibold flex items-center gap-1">
+                    <p className="mt-2 text-xs text-ok font-semibold flex items-center gap-1">
                       <CheckIcon /> Vehicle details filled — review and complete the rest
                     </p>
                   )}
 
                   {/* Decode preview card */}
                   {decodeStatus === 'success' && decodeResult?.vehicle && (
-                    <div className="mt-3 bg-[#1C1A17] border border-[#C9A158]/40 rounded-2xl p-4">
-                      <p className="text-sm font-bold text-[#F5F1EA] mb-3">
+                    <div className="mt-3 bg-surface border border-line-strong rounded-xl p-4">
+                      <p className="text-sm font-semibold text-ink mb-3">
                         {decodeResult.source === 'chassis_db' ? 'We found this vehicle (JDM chassis)' : 'We found this vehicle'}
                       </p>
 
                       <div className="space-y-1.5 text-sm">
                         {(decodeResult.source === 'nhtsa' || decodeResult.source === 'partsouq') && decodeResult.vehicle.year && (
                           <div className="flex gap-2">
-                            <span className="text-[#6B6259] w-20 flex-shrink-0">Year</span>
-                            <span className="text-[#F5F1EA] font-medium">{decodeResult.vehicle.year}</span>
+                            <span className="text-ink-3 w-20 flex-shrink-0">Year</span>
+                            <span className="text-ink font-medium">{decodeResult.vehicle.year}</span>
                           </div>
                         )}
                         {decodeResult.vehicle.brand && (
                           <div className="flex gap-2">
-                            <span className="text-[#6B6259] w-20 flex-shrink-0">Brand</span>
-                            <span className="text-[#F5F1EA] font-medium">{cap(decodeResult.vehicle.brand)}</span>
+                            <span className="text-ink-3 w-20 flex-shrink-0">Brand</span>
+                            <span className="text-ink font-medium">{cap(decodeResult.vehicle.brand)}</span>
                           </div>
                         )}
                         {decodeResult.vehicle.name && (
                           <div className="flex gap-2">
-                            <span className="text-[#6B6259] w-20 flex-shrink-0">Name</span>
-                            <span className="text-[#F5F1EA] font-medium">{cap(decodeResult.vehicle.name)}</span>
+                            <span className="text-ink-3 w-20 flex-shrink-0">Name</span>
+                            <span className="text-ink font-medium">{cap(decodeResult.vehicle.name)}</span>
                           </div>
                         )}
                         {decodeResult.vehicle.body && (
                           <div className="flex gap-2">
-                            <span className="text-[#6B6259] w-20 flex-shrink-0">Body</span>
-                            <span className="text-[#F5F1EA] font-medium">{cap(decodeResult.vehicle.body)}</span>
+                            <span className="text-ink-3 w-20 flex-shrink-0">Body</span>
+                            <span className="text-ink font-medium">{cap(decodeResult.vehicle.body)}</span>
                           </div>
                         )}
                         {decodeResult.vehicle.engine && (
                           <div className="flex gap-2">
-                            <span className="text-[#6B6259] w-20 flex-shrink-0">Engine</span>
-                            <span className="text-[#F5F1EA] font-medium">{decodeResult.vehicle.engine}</span>
+                            <span className="text-ink-3 w-20 flex-shrink-0">Engine</span>
+                            <span className="text-ink font-medium">{decodeResult.vehicle.engine}</span>
                           </div>
                         )}
                         {decodeResult.source === 'chassis_db' && (
                           <>
                             {decodeResult.vehicle.drivetrain && (
                               <div className="flex gap-2">
-                                <span className="text-[#6B6259] w-20 flex-shrink-0">Drive</span>
-                                <span className="text-[#F5F1EA] font-medium">{decodeResult.vehicle.drivetrain}</span>
+                                <span className="text-ink-3 w-20 flex-shrink-0">Drive</span>
+                                <span className="text-ink font-medium">{decodeResult.vehicle.drivetrain}</span>
                               </div>
                             )}
                             {decodeResult.vehicle.model_code && (
                               <div className="flex gap-2">
-                                <span className="text-[#6B6259] w-20 flex-shrink-0">Chassis</span>
-                                <span className="text-[#F5F1EA] font-medium">{decodeResult.vehicle.model_code}</span>
+                                <span className="text-ink-3 w-20 flex-shrink-0">Chassis</span>
+                                <span className="text-ink font-medium">{decodeResult.vehicle.model_code}</span>
                               </div>
                             )}
                             {decodeResult.vehicle.year_start && (
-                              <p className="text-xs text-[#6B6259] mt-2">
+                              <p className="text-xs text-ink-3 mt-2">
                                 Year range: {decodeResult.vehicle.year_start}–{decodeResult.vehicle.year_end} — please confirm exact year
                               </p>
                             )}
@@ -777,13 +776,13 @@ export default function OnboardingPage() {
                       <div className="flex gap-2 mt-4">
                         <button
                           onClick={handleApply}
-                          className="flex-1 bg-[#C9A158] hover:bg-[#D9B26A] text-[#0F0E0D] text-sm font-bold py-2.5 rounded-xl transition-colors active:scale-[0.97]"
+                          className="flex-1 bg-accent hover:bg-accent-hover text-ink text-sm font-semibold py-2.5 rounded-lg transition-colors active:scale-[0.97]"
                         >
                           Apply to form
                         </button>
                         <button
                           onClick={() => { setDecodeStatus('idle'); setDecodeResult(null) }}
-                          className="flex-1 border border-[#3A352D] text-[#9C948A] text-sm font-semibold py-2.5 rounded-xl hover:bg-[#1C1A17] transition-colors active:scale-[0.97]"
+                          className="flex-1 border border-line text-ink-2 text-sm font-semibold py-2.5 rounded-lg hover:bg-surface transition-colors active:scale-[0.97]"
                         >
                           Dismiss
                         </button>
@@ -803,7 +802,7 @@ export default function OnboardingPage() {
                       className={inputClass('year')}
                     />
                     {scannedFields.has('year') && (
-                      <span className="mt-1 text-xs text-[#5DBB7C] font-semibold flex items-center gap-1"><CheckIcon /> Auto-filled</span>
+                      <span className="mt-1 text-xs text-ok font-semibold flex items-center gap-1"><CheckIcon /> Auto-filled</span>
                     )}
                   </div>
                   <div>
@@ -816,7 +815,7 @@ export default function OnboardingPage() {
                       className={inputClass('brand')}
                     />
                     {scannedFields.has('brand') && (
-                      <span className="mt-1 text-xs text-[#5DBB7C] font-semibold flex items-center gap-1"><CheckIcon /> Auto-filled</span>
+                      <span className="mt-1 text-xs text-ok font-semibold flex items-center gap-1"><CheckIcon /> Auto-filled</span>
                     )}
                   </div>
                 </div>
@@ -831,7 +830,7 @@ export default function OnboardingPage() {
                     className={inputClass('name')}
                   />
                   {scannedFields.has('name') && (
-                    <span className="mt-1 text-xs text-[#5DBB7C] font-semibold flex items-center gap-1"><CheckIcon /> Auto-filled</span>
+                    <span className="mt-1 text-xs text-ok font-semibold flex items-center gap-1"><CheckIcon /> Auto-filled</span>
                   )}
                 </div>
 
@@ -845,7 +844,7 @@ export default function OnboardingPage() {
                     className={inputClass('model_code')}
                   />
                   {scannedFields.has('model_code') && (
-                    <span className="mt-1 text-xs text-[#5DBB7C] font-semibold flex items-center gap-1"><CheckIcon /> Auto-filled</span>
+                    <span className="mt-1 text-xs text-ok font-semibold flex items-center gap-1"><CheckIcon /> Auto-filled</span>
                   )}
                 </div>
 
@@ -870,7 +869,7 @@ export default function OnboardingPage() {
                     className={inputClass('body')}
                   />
                   {scannedFields.has('body') && (
-                    <span className="mt-1 text-xs text-[#5DBB7C] font-semibold flex items-center gap-1"><CheckIcon /> Auto-filled</span>
+                    <span className="mt-1 text-xs text-ok font-semibold flex items-center gap-1"><CheckIcon /> Auto-filled</span>
                   )}
                 </div>
 
@@ -884,7 +883,7 @@ export default function OnboardingPage() {
                     className={inputClass('engine')}
                   />
                   {scannedFields.has('engine') && (
-                    <span className="mt-1 text-xs text-[#5DBB7C] font-semibold flex items-center gap-1"><CheckIcon /> Auto-filled</span>
+                    <span className="mt-1 text-xs text-ok font-semibold flex items-center gap-1"><CheckIcon /> Auto-filled</span>
                   )}
                 </div>
 
@@ -899,7 +898,7 @@ export default function OnboardingPage() {
                       className={inputClass('color_code')}
                     />
                     {scannedFields.has('color_code') && (
-                      <span className="mt-1 text-xs text-[#5DBB7C] font-semibold flex items-center gap-1"><CheckIcon /> Auto-filled</span>
+                      <span className="mt-1 text-xs text-ok font-semibold flex items-center gap-1"><CheckIcon /> Auto-filled</span>
                     )}
                   </div>
                   <div>
@@ -912,7 +911,7 @@ export default function OnboardingPage() {
                       className={inputClass('color_name')}
                     />
                     {scannedFields.has('color_name') && (
-                      <span className="mt-1 text-xs text-[#5DBB7C] font-semibold flex items-center gap-1"><CheckIcon /> Auto-filled</span>
+                      <span className="mt-1 text-xs text-ok font-semibold flex items-center gap-1"><CheckIcon /> Auto-filled</span>
                     )}
                   </div>
                 </div>
@@ -924,14 +923,14 @@ export default function OnboardingPage() {
                     placeholder={`e.g. "My Corolla", "Wife's Car", "Work Truck"`}
                     value={nickname}
                     onChange={(e) => setNickname(e.target.value)}
-                    className="w-full rounded-xl px-4 py-3 text-sm bg-[#1C1A17] border border-[#3A352D] text-[#F5F1EA] placeholder:text-[#6B6259] focus:outline-none focus:ring-2 focus:ring-[#C9A158] focus:border-transparent"
+                    className="w-full rounded-lg px-4 py-3 text-sm bg-surface border border-line text-ink placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-ink focus:border-transparent"
                   />
                 </div>
               </div>
             )}
 
             {error && (
-              <p className="mt-4 text-sm text-[#E05A6B] font-medium text-center">{error}</p>
+              <p className="mt-4 text-sm text-danger font-medium text-center">{error}</p>
             )}
 
             <div className="mt-8 space-y-3">
@@ -939,7 +938,7 @@ export default function OnboardingPage() {
                 <button
                   onClick={handleSave}
                   disabled={loading}
-                  className="w-full py-3.5 rounded-xl font-semibold text-[15px] bg-[#C9A158] hover:bg-[#D9B26A] text-[#0F0E0D] transition-colors active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="w-full py-3.5 rounded-lg font-semibold text-[15px] bg-accent hover:bg-accent-hover text-ink transition-colors active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {loading ? 'Saving…' : 'Finish'}
                 </button>
@@ -948,7 +947,7 @@ export default function OnboardingPage() {
                 <button
                   onClick={handleSkip}
                   disabled={loading}
-                  className="text-sm text-[#6B6259] hover:text-[#9C948A] font-medium transition-colors disabled:opacity-60"
+                  className="text-sm text-ink-3 hover:text-ink-2 font-medium transition-colors disabled:opacity-60"
                 >
                   Skip for now — add the car later
                 </button>
@@ -959,7 +958,7 @@ export default function OnboardingPage() {
 
         {/* Steps 1–2 also show the error (e.g. profile save failure surfaced on skip) */}
         {step !== 3 && error && (
-          <p className="mt-4 text-sm text-[#E05A6B] font-medium text-center">{error}</p>
+          <p className="mt-4 text-sm text-danger font-medium text-center">{error}</p>
         )}
       </main>
 

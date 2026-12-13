@@ -42,8 +42,8 @@ export default function ReminderOptIn({ remindersEnabled }: { remindersEnabled: 
 
   if (state === 'done') {
     return (
-      <div className="mt-4 rounded-2xl px-4 py-3.5 bg-ok-bg">
-        <p className="text-base text-ok font-bold">Reminders are on</p>
+      <div className="mt-4 rounded-xl px-4 py-3.5 bg-ok-bg">
+        <p className="text-base text-ok font-semibold">Reminders are on</p>
         <p className="text-[15px] mt-1 text-ink-2">We&apos;ll notify you when a service is coming up. You can turn this off from the Garage menu.</p>
       </div>
     )
@@ -51,7 +51,7 @@ export default function ReminderOptIn({ remindersEnabled }: { remindersEnabled: 
 
   if (state === 'blocked') {
     return (
-      <div className="mt-4 rounded-2xl px-4 py-3.5 bg-surface border border-line">
+      <div className="mt-4 rounded-xl px-4 py-3.5 bg-surface border border-line">
         <p className="text-[15px] text-ink-2 leading-snug">
           Notifications are blocked for this site in your browser settings. The Due and Overdue labels here will still keep track for you.
         </p>
@@ -61,8 +61,8 @@ export default function ReminderOptIn({ remindersEnabled }: { remindersEnabled: 
 
   if (state === 'install') {
     return (
-      <div className="mt-4 rounded-2xl px-4 py-4 bg-surface border border-line">
-        <p className="text-base font-bold text-ink">One step first: install PartFinder</p>
+      <div className="mt-4 rounded-xl px-4 py-4 bg-surface border border-line">
+        <p className="text-base font-semibold text-ink">One step first: install PartFinder</p>
         <p className="text-[15px] mt-1.5 leading-relaxed text-ink-2">
           iPhones only allow notifications for installed apps:
         </p>
@@ -80,8 +80,8 @@ export default function ReminderOptIn({ remindersEnabled }: { remindersEnabled: 
 
   // offer / busy
   return (
-    <div className="mt-4 rounded-2xl px-4 py-4 bg-surface border border-line">
-      <p className="text-base font-bold text-ink">Want a heads-up when service is due?</p>
+    <div className="mt-4 rounded-xl px-4 py-4 bg-surface border border-line">
+      <p className="text-base font-semibold text-ink">Want a heads-up when service is due?</p>
       <p className="text-[15px] mt-1 leading-snug text-ink-2">
         One notification when your oil or transmission change is coming up. Nothing else.
       </p>
@@ -89,11 +89,11 @@ export default function ReminderOptIn({ remindersEnabled }: { remindersEnabled: 
         <button
           onClick={handleEnable}
           disabled={state === 'busy'}
-          className="h-12 px-5 rounded-xl font-bold text-base bg-accent hover:bg-accent-hover text-ink transition-colors active:scale-[0.98] disabled:opacity-60"
+          className="h-12 px-5 rounded-lg font-semibold text-base bg-accent hover:bg-accent-hover text-ink transition-colors active:scale-[0.98] disabled:opacity-60"
         >
           {state === 'busy' ? 'Setting up…' : 'Yes, remind me'}
         </button>
-        <button onClick={handleDismiss} className="h-12 px-5 rounded-xl font-semibold text-base bg-surface border border-line text-ink">
+        <button onClick={handleDismiss} className="h-12 px-5 rounded-lg font-semibold text-base bg-surface border border-line text-ink">
           No thanks
         </button>
       </div>

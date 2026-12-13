@@ -7,9 +7,9 @@ export default function Loading() {
         <div className="h-8 w-32 rounded-lg bg-sunken animate-pulse" />
         <div className="h-11 w-11 rounded-full bg-sunken animate-pulse" />
       </div>
-      <div className="mt-6 h-64 rounded-2xl bg-sunken animate-pulse" />
-      <div className="mt-3 h-24 rounded-2xl bg-sunken animate-pulse" />
-      <div className="mt-3 h-40 rounded-2xl bg-sunken animate-pulse" />
+      <div className="mt-6 h-64 rounded-xl bg-sunken animate-pulse" />
+      <div className="mt-3 h-24 rounded-xl bg-sunken animate-pulse" />
+      <div className="mt-3 h-40 rounded-xl bg-sunken animate-pulse" />
     </div>
   )
 }

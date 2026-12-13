@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import EarlBubble from '@/components/EarlBubble'
 import { useRef, useState } from 'react'
 import { createBrowserSupabaseClient } from '@/lib/supabase'
 
@@ -131,11 +132,11 @@ export default function IdentifyPage() {
 
   return (
     <div className="flex flex-col min-h-screen bg-ground">
-      <header className="pt-safe px-5 pt-5 pb-2 flex items-center gap-3">
-        <Link href="/" aria-label="Back" className="w-11 h-11 rounded-xl flex items-center justify-center bg-surface border border-line">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141518" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
+      <header className="mast pt-safe px-5 pt-4 pb-4 flex items-center gap-3">
+        <Link href="/" aria-label="Back" className="w-11 h-11 rounded-lg flex items-center justify-center border border-mast-line text-mast-ink">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
         </Link>
-        <h1 className="font-display text-[26px] font-bold text-ink">Identify a part</h1>
+        <h1 className="font-display text-[26px] font-semibold text-mast-ink">Identify a part</h1>
       </header>
 
       <main className="flex-1 px-5 pb-16">
@@ -146,12 +147,12 @@ export default function IdentifyPage() {
         {/* photo */}
         <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onPickPhoto} />
         {photo ? (
-          <div className="mt-4 relative rounded-2xl overflow-hidden border border-line bg-surface">
+          <div className="mt-4 relative rounded-xl overflow-hidden border border-line bg-surface">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={photo.preview} alt="Your part" className="w-full max-h-64 object-cover" />
             <button
               onClick={() => setPhoto(null)}
-              className="absolute top-3 right-3 h-11 px-4 rounded-xl text-[15px] font-semibold bg-surface text-ink shadow-md"
+              className="absolute top-3 right-3 h-11 px-4 rounded-lg text-[15px] font-semibold bg-surface text-ink "
             >
               Remove
             </button>
@@ -159,15 +160,15 @@ export default function IdentifyPage() {
         ) : (
           <button
             onClick={() => fileRef.current?.click()}
-            className="mt-4 w-full rounded-2xl py-8 px-4 flex flex-col items-center gap-2 border-2 border-dashed border-line-strong bg-surface active:scale-[0.99]"
+            className="mt-4 w-full rounded-xl py-8 px-4 flex flex-col items-center gap-2 border-2 border-dashed border-line-strong bg-surface active:scale-[0.99]"
           >
-            <span className="w-14 h-14 rounded-2xl bg-accent flex items-center justify-center" aria-hidden="true">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#141518" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <span className="w-14 h-14 rounded-xl bg-accent flex items-center justify-center" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#18160F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
                 <circle cx="12" cy="13" r="3" />
               </svg>
             </span>
-            <span className="mt-1 text-[17px] font-bold text-ink">Take or upload a photo</span>
+            <span className="mt-1 text-[17px] font-semibold text-ink">Take or upload a photo</span>
             <span className="text-[15px] text-ink-2 text-center">Put a coin or tape measure beside it to help with size</span>
           </button>
         )}
@@ -181,14 +182,14 @@ export default function IdentifyPage() {
             rows={3}
             maxLength={500}
             placeholder="“Squealing when I brake, front wheels” or “rubber thing under the engine is cracked”"
-            className="w-full rounded-xl px-4 py-3 text-[17px] bg-surface border border-line-strong text-ink placeholder:text-ink-3 focus:outline-none focus:border-ink focus:ring-4 focus:ring-accent/60"
+            className="w-full rounded-lg px-4 py-3 text-[17px] bg-surface border border-line-strong text-ink placeholder:text-ink-3 focus:outline-none focus:border-ink focus:ring-4 focus:ring-accent/60"
           />
         </label>
 
         <button
           onClick={identify}
           disabled={loading || (!photo && !description.trim())}
-          className="mt-3 w-full h-14 rounded-xl text-[17px] font-bold bg-accent text-ink hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          className="mt-3 w-full h-14 rounded-lg text-[17px] font-semibold bg-accent text-ink hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
           {loading && <span className="w-5 h-5 border-[3px] border-ink/25 border-t-ink rounded-full animate-spin" />}
           {loading ? 'Working it out…' : 'Identify part'}
@@ -198,7 +199,7 @@ export default function IdentifyPage() {
 
         {/* result */}
         {result && id && (
-          <section className="mt-6 rounded-2xl p-5 bg-surface border border-line">
+          <section className="mt-6 rounded-xl p-5 bg-surface border border-line">
             {!id.is_car_part || !id.part_name ? (
               <p className="text-[17px] text-ink">
                 That doesn&apos;t look like a car part. Try a closer photo, or add a few words about what&apos;s wrong.
@@ -206,7 +207,7 @@ export default function IdentifyPage() {
             ) : (
               <>
                 <div className="flex items-start justify-between gap-3">
-                  <h2 className="font-display text-[28px] font-bold leading-tight text-ink">{id.part_name}</h2>
+                  <h2 className="font-display text-[28px] font-semibold leading-tight text-ink">{id.part_name}</h2>
                   <span className={`shrink-0 text-[14px] font-semibold px-2.5 py-1 rounded-lg ${id.confidence === 'low' ? 'bg-due-bg text-due' : 'bg-ok-bg text-ok'}`}>
                     {CONFIDENCE_LABEL[id.confidence]}
                   </span>
@@ -217,24 +218,24 @@ export default function IdentifyPage() {
                 {id.what_it_does && <p className="mt-3 text-[17px] text-ink leading-relaxed">{id.what_it_does}</p>}
 
                 {id.position_question && (
-                  <p className="mt-4 text-base rounded-xl px-4 py-3 bg-due-bg text-due leading-snug">{id.position_question}</p>
+                  <p className="mt-4 text-base rounded-lg px-4 py-3 bg-due-bg text-due leading-snug">{id.position_question}</p>
                 )}
 
                 {(id.measurements_seen || id.typical_size) && (
                   <div className="mt-5">
-                    <h3 className="text-base font-semibold text-ink-2">Size</h3>
+                    <h3 className="text-base font-semibold text-ink border-t-2 border-ink pt-2">Size</h3>
                     {id.measurements_seen && <p className="mt-1 text-base text-ink">From your photo: {id.measurements_seen}</p>}
                     {id.typical_size && <p className="mt-1 text-base text-ink-2">Usual for your car (a guide): {id.typical_size}</p>}
                   </div>
                 )}
 
                 <div className="mt-5">
-                  <h3 className="text-base font-semibold text-ink-2">Genuine part numbers</h3>
+                  <h3 className="text-base font-semibold text-ink border-t-2 border-ink pt-2">Genuine part numbers</h3>
                   {result.matches.length > 0 ? (
                     <>
                       <ul className="mt-2 space-y-2">
                         {result.matches.map((m, idx) => (
-                          <li key={m.part_number} className={`rounded-xl pl-4 pr-2 py-2.5 flex items-center gap-3 ${idx === 0 ? 'border-2 border-ink' : 'border border-line'}`}>
+                          <li key={m.part_number} className={`rounded-lg pl-4 pr-2 py-2.5 flex items-center gap-3 ${idx === 0 ? 'border-2 border-ink' : 'border border-line'}`}>
                             <div className="flex-1 min-w-0">
                               <div className="font-mono text-[19px] font-semibold text-ink">{m.part_number}</div>
                               <div className="text-[14px] text-ink-2 truncate">
@@ -243,7 +244,7 @@ export default function IdentifyPage() {
                             </div>
                             <button
                               onClick={() => copy(m.part_number)}
-                              className={`shrink-0 h-11 px-4 rounded-xl text-[15px] font-semibold ${idx === 0 ? 'bg-ink text-white' : 'bg-surface border border-line text-ink'}`}
+                              className={`shrink-0 h-11 px-4 rounded-lg text-[15px] font-semibold ${idx === 0 ? 'bg-ink text-ground' : 'bg-surface border border-line text-ink'}`}
                             >
                               {copied === m.part_number ? 'Copied' : 'Copy'}
                             </button>
@@ -271,18 +272,22 @@ export default function IdentifyPage() {
                 <div className="mt-6 flex flex-col gap-2.5">
                   <Link
                     href={`/?q=${encodeURIComponent(searchText)}`}
-                    className="h-14 rounded-xl flex items-center justify-center text-[17px] font-bold bg-accent text-ink"
+                    className="h-14 rounded-lg flex items-center justify-center text-[17px] font-semibold bg-accent text-ink"
                   >
                     Search for this part
                   </Link>
                   {result.catalog === 'no_car' ? (
-                    <Link href="/onboarding" className="h-14 rounded-xl flex items-center justify-center text-[17px] font-semibold bg-surface border border-line text-ink">
+                    <Link href="/onboarding" className="h-14 rounded-lg flex items-center justify-center text-[17px] font-semibold bg-surface border border-line text-ink">
                       Add my car
                     </Link>
                   ) : (
-                    <Link href="/profile" className="h-14 rounded-xl flex items-center justify-center text-[17px] font-semibold bg-surface border border-line text-ink">
-                      Ask Earl
-                    </Link>
+                    <div className="mt-2">
+                      <EarlBubble
+                        line="Not sure this is the right part? Tell me what you see and I'll help."
+                        action="Ask Earl"
+                        href="/profile?earl=1"
+                      />
+                    </div>
                   )}
                 </div>
               </>

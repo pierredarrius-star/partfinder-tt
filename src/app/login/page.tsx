@@ -36,15 +36,15 @@ export default function LoginPage() {
           {/* brand */}
           <div className="mb-10">
             <div className="flex items-center gap-3 mb-8">
-              <span className="w-12 h-12 rounded-xl bg-ink flex items-center justify-center" aria-hidden="true">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFC20E" strokeWidth="2.6" strokeLinecap="round">
+              <span className="w-12 h-12 rounded-lg bg-ink flex items-center justify-center" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFC20E" strokeWidth="2" strokeLinecap="round">
                   <circle cx="11" cy="11" r="6.5" />
                   <path d="m20 20-4-4" />
                 </svg>
               </span>
-              <span className="font-display text-[28px] font-bold text-ink">PartFinder</span>
+              <span className="font-display text-[28px] font-semibold text-ink">PartFinder</span>
             </div>
-            <h1 className="font-display text-[34px] font-bold leading-[1.1] text-ink">
+            <h1 className="font-display text-[34px] font-semibold leading-[1.1] text-ink">
               The right part for your car, without driving all over.
             </h1>
             <p className="text-[17px] mt-4 leading-relaxed text-ink-2">
@@ -56,7 +56,7 @@ export default function LoginPage() {
           <div className="space-y-3">
             <button
               onClick={handleGoogleSignIn}
-              className="w-full h-14 flex items-center justify-center gap-3 rounded-xl text-[17px] font-semibold bg-surface border-2 border-ink text-ink transition-colors active:scale-[0.98]"
+              className="w-full h-14 flex items-center justify-center gap-3 rounded-lg text-[17px] font-semibold bg-surface border-2 border-ink text-ink transition-colors active:scale-[0.98]"
             >
               <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -74,8 +74,8 @@ export default function LoginPage() {
             </div>
 
             {sent ? (
-              <div className="p-4 rounded-2xl bg-ok-bg" role="status">
-                <p className="text-[17px] font-bold text-ok">Check your email</p>
+              <div className="p-4 rounded-xl bg-ok-bg" role="status">
+                <p className="text-[17px] font-semibold text-ok">Check your email</p>
                 <p className="text-[15px] text-ink-2 mt-1">We sent a sign-in link to {email}. Open it on this phone.</p>
               </div>
             ) : (
@@ -89,13 +89,13 @@ export default function LoginPage() {
                     placeholder="you@example.com"
                     autoComplete="email"
                     required
-                    className="w-full h-14 rounded-xl px-4 text-[17px] bg-surface border border-line-strong text-ink placeholder:text-ink-3 focus:outline-none focus:border-ink focus:ring-4 focus:ring-accent/60"
+                    className="w-full h-14 rounded-lg px-4 text-[17px] bg-surface border border-line-strong text-ink placeholder:text-ink-3 focus:outline-none focus:border-ink focus:ring-4 focus:ring-accent/60"
                   />
                 </label>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full h-14 rounded-xl text-[17px] font-bold bg-accent hover:bg-accent-hover text-ink transition-colors active:scale-[0.98] disabled:opacity-60"
+                  className="w-full h-14 rounded-lg text-[17px] font-semibold bg-accent hover:bg-accent-hover text-ink transition-colors active:scale-[0.98] disabled:opacity-60"
                 >
                   {loading ? 'Sending…' : 'Email me a sign-in link'}
                 </button>
@@ -110,7 +110,7 @@ export default function LoginPage() {
           {/* Trinidad mark */}
           <div className="mt-10 flex items-center gap-3 text-[13px] text-ink-3">
             <span className="flex h-2 w-10 rounded-full overflow-hidden" aria-hidden="true">
-              <span className="flex-1 bg-flag" /><span className="w-1 bg-white" /><span className="flex-1 bg-ink" /><span className="w-1 bg-white" /><span className="flex-1 bg-flag" />
+              <span className="flex-1 bg-flag" /><span className="w-1 bg-surface" /><span className="flex-1 bg-ink" /><span className="w-1 bg-surface" /><span className="flex-1 bg-flag" />
             </span>
             Made in Trinidad and Tobago
           </div>

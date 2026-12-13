@@ -54,9 +54,10 @@ export default function TabBar() {
             key={tab.href}
             href={tab.href}
             aria-current={active ? 'page' : undefined}
-            className={`flex flex-col items-center justify-center gap-1 min-h-[56px] text-[13px] ${active ? 'text-ink font-bold' : 'text-ink-2 font-medium'}`}
+            className={`relative flex flex-col items-center justify-center gap-1 min-h-[56px] text-[13px] ${active ? 'text-ink font-semibold' : 'text-ink-2 font-medium'}`}
           >
-            <span className={`flex items-center justify-center h-8 w-14 rounded-full transition-colors ${active ? 'bg-accent' : ''}`}>
+            {active && <span className="absolute -top-2 inset-x-5 h-[3px] bg-ink" aria-hidden="true" />}
+            <span className="flex items-center justify-center h-8 w-14">
               {tab.icon}
             </span>
             {tab.label}
