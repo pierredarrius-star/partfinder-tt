@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import EarlBubble from '@/components/EarlBubble'
 import { useRef, useState } from 'react'
 import { createBrowserSupabaseClient } from '@/lib/supabase'
 
@@ -56,7 +57,7 @@ function shrinkPhoto(file: File): Promise<{ data: string; mimeType: string; prev
   })
 }
 
-const CONFIDENCE_LABEL = { high: 'Pretty sure', medium: 'Fairly sure', low: 'Not sure — check this' }
+const CONFIDENCE_LABEL = { high: 'Pretty sure', medium: 'Fairly sure', low: 'Not sure, check it' }
 
 export default function IdentifyPage() {
   const fileRef = useRef<HTMLInputElement>(null)
@@ -130,28 +131,28 @@ export default function IdentifyPage() {
     : ''
 
   return (
-    <div className="flex flex-col min-h-screen bg-charcoal">
-      <header className="pt-safe px-6 pt-6 pb-2 flex items-center gap-3">
-        <Link href="/" aria-label="Back" className="w-9 h-9 rounded-lg flex items-center justify-center bg-surface border border-line">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F5F1EA" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
+    <div className="flex flex-col min-h-screen bg-ground">
+      <header className="mast pt-safe px-5 pt-4 pb-4 flex items-center gap-3">
+        <Link href="/" aria-label="Back" className="w-11 h-11 rounded-lg flex items-center justify-center border border-mast-line text-mast-ink">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
         </Link>
-        <h1 className="font-display text-xl font-bold text-cream">Identify a part</h1>
+        <h1 className="font-display text-[26px] font-semibold text-mast-ink">Identify a part</h1>
       </header>
 
-      <main className="flex-1 px-6 pb-16">
-        <p className="mt-2 text-[12px] text-muted leading-snug">
-          Snap the part (or where it goes), or describe it. We&apos;ll tell you what it&apos;s called and find the genuine part number for your car.
+      <main className="flex-1 px-5 pb-16">
+        <p className="mt-1 text-base text-ink-2 leading-snug">
+          Take a photo of the part (or where it goes), or describe it. We&apos;ll tell you what it&apos;s called and find the genuine part number for your car.
         </p>
 
         {/* photo */}
         <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onPickPhoto} />
         {photo ? (
-          <div className="mt-4 relative rounded-xl overflow-hidden border border-line">
+          <div className="mt-4 relative rounded-xl overflow-hidden border border-line bg-surface">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={photo.preview} alt="Your part" className="w-full max-h-64 object-cover" />
             <button
               onClick={() => setPhoto(null)}
-              className="absolute top-2 right-2 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-charcoal/80 text-cream"
+              className="absolute top-3 right-3 h-11 px-4 rounded-lg text-[15px] font-semibold bg-surface text-ink "
             >
               Remove
             </button>
@@ -159,125 +160,134 @@ export default function IdentifyPage() {
         ) : (
           <button
             onClick={() => fileRef.current?.click()}
-            className="mt-4 w-full rounded-xl py-8 flex flex-col items-center gap-2 border border-dashed border-subtle bg-surface active:scale-[0.99]"
+            className="mt-4 w-full rounded-xl py-8 px-4 flex flex-col items-center gap-2 border-2 border-dashed border-line-strong bg-surface active:scale-[0.99]"
           >
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C9A158" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
-              <circle cx="12" cy="13" r="3" />
-            </svg>
-            <span className="text-[13px] font-semibold text-cream">Take or upload a photo</span>
-            <span className="text-[10px] text-muted">Put a coin or tape measure beside it to help with size</span>
+            <span className="w-14 h-14 rounded-xl bg-accent flex items-center justify-center" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#18160F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                <circle cx="12" cy="13" r="3" />
+              </svg>
+            </span>
+            <span className="mt-1 text-[17px] font-semibold text-ink">Take or upload a photo</span>
+            <span className="text-[15px] text-ink-2 text-center">Put a coin or tape measure beside it to help with size</span>
           </button>
         )}
 
         {/* description */}
-        <textarea
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          rows={3}
-          maxLength={500}
-          placeholder="Or describe it: “squealing when I brake, front wheels” or “rubber thing under the engine is cracked”"
-          className="mt-3 w-full rounded-xl px-4 py-3 text-[13px] bg-surface border border-line text-cream placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-brass"
-        />
+        <label className="block mt-4">
+          <span className="block text-[15px] font-semibold text-ink mb-1.5">Or describe it</span>
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            rows={3}
+            maxLength={500}
+            placeholder="“Squealing when I brake, front wheels” or “rubber thing under the engine is cracked”"
+            className="w-full rounded-lg px-4 py-3 text-[17px] bg-surface border border-line-strong text-ink placeholder:text-ink-3 focus:outline-none focus:border-ink focus:ring-4 focus:ring-accent/60"
+          />
+        </label>
 
         <button
           onClick={identify}
           disabled={loading || (!photo && !description.trim())}
-          className="mt-3 w-full rounded-xl py-3 text-[14px] font-semibold bg-brass text-charcoal hover:bg-brass-light disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          className="mt-3 w-full h-14 rounded-lg text-[17px] font-semibold bg-accent text-ink hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
-          {loading && <span className="w-4 h-4 border-2 border-charcoal/30 border-t-charcoal rounded-full animate-spin" />}
+          {loading && <span className="w-5 h-5 border-[3px] border-ink/25 border-t-ink rounded-full animate-spin" />}
           {loading ? 'Working it out…' : 'Identify part'}
         </button>
 
-        {error && <p className="mt-3 text-[12px] text-flag">{error}</p>}
+        {error && <p className="mt-3 text-[15px] font-medium text-danger" role="alert">{error}</p>}
 
         {/* result */}
         {result && id && (
-          <section className="mt-6 rounded-xl p-4 bg-surface border border-brass/30">
+          <section className="mt-6 rounded-xl p-5 bg-surface border border-line">
             {!id.is_car_part || !id.part_name ? (
-              <p className="text-[13px] text-cream">
+              <p className="text-[17px] text-ink">
                 That doesn&apos;t look like a car part. Try a closer photo, or add a few words about what&apos;s wrong.
               </p>
             ) : (
               <>
                 <div className="flex items-start justify-between gap-3">
-                  <h2 className="font-display text-[20px] font-bold leading-tight text-cream">{id.part_name}</h2>
-                  <span className={`shrink-0 font-mono text-[9px] tracking-widest uppercase px-1.5 py-0.5 rounded ${id.confidence === 'low' ? 'bg-warm/10 text-warm' : 'bg-live/10 text-live'}`}>
+                  <h2 className="font-display text-[28px] font-semibold leading-tight text-ink">{id.part_name}</h2>
+                  <span className={`shrink-0 text-[14px] font-semibold px-2.5 py-1 rounded-lg ${id.confidence === 'low' ? 'bg-due-bg text-due' : 'bg-ok-bg text-ok'}`}>
                     {CONFIDENCE_LABEL[id.confidence]}
                   </span>
                 </div>
                 {id.also_called.length > 0 && (
-                  <p className="mt-1 text-[11px] text-muted">Also called: {id.also_called.join(', ')}</p>
+                  <p className="mt-1 text-[15px] text-ink-2">Also called: {id.also_called.join(', ')}</p>
                 )}
-                {id.what_it_does && <p className="mt-3 text-[13px] text-cream leading-snug">{id.what_it_does}</p>}
+                {id.what_it_does && <p className="mt-3 text-[17px] text-ink leading-relaxed">{id.what_it_does}</p>}
 
                 {id.position_question && (
-                  <p className="mt-3 text-[12px] rounded-lg px-3 py-2 bg-elevated text-warm">{id.position_question}</p>
+                  <p className="mt-4 text-base rounded-lg px-4 py-3 bg-due-bg text-due leading-snug">{id.position_question}</p>
                 )}
 
                 {(id.measurements_seen || id.typical_size) && (
-                  <div className="mt-4">
-                    <div className="font-mono text-[10px] tracking-widest uppercase text-subtle">Size</div>
-                    {id.measurements_seen && <p className="mt-1 text-[12px] text-cream">From your photo: {id.measurements_seen}</p>}
-                    {id.typical_size && <p className="mt-1 text-[12px] text-muted">Usual for your car (a guide): {id.typical_size}</p>}
+                  <div className="mt-5">
+                    <h3 className="text-base font-semibold text-ink border-t-2 border-ink pt-2">Size</h3>
+                    {id.measurements_seen && <p className="mt-1 text-base text-ink">From your photo: {id.measurements_seen}</p>}
+                    {id.typical_size && <p className="mt-1 text-base text-ink-2">Usual for your car (a guide): {id.typical_size}</p>}
                   </div>
                 )}
 
-                <div className="mt-4">
-                  <div className="font-mono text-[10px] tracking-widest uppercase text-subtle">Genuine part numbers</div>
+                <div className="mt-5">
+                  <h3 className="text-base font-semibold text-ink border-t-2 border-ink pt-2">Genuine part numbers</h3>
                   {result.matches.length > 0 ? (
                     <>
                       <ul className="mt-2 space-y-2">
-                        {result.matches.map((m) => (
-                          <li key={m.part_number} className="rounded-lg px-3 py-2.5 bg-elevated flex items-center gap-3">
+                        {result.matches.map((m, idx) => (
+                          <li key={m.part_number} className={`rounded-lg pl-4 pr-2 py-2.5 flex items-center gap-3 ${idx === 0 ? 'border-2 border-ink' : 'border border-line'}`}>
                             <div className="flex-1 min-w-0">
-                              <div className="font-mono text-[14px] font-semibold text-brass">{m.part_number}</div>
-                              <div className="text-[11px] text-muted truncate">
+                              <div className="font-mono text-[19px] font-semibold text-ink">{m.part_number}</div>
+                              <div className="text-[14px] text-ink-2 truncate">
                                 {[m.note, m.part_name.toLowerCase(), m.remarks].filter(Boolean).join(' · ')}
                               </div>
                             </div>
                             <button
                               onClick={() => copy(m.part_number)}
-                              className="shrink-0 px-2.5 py-1 rounded-md text-[11px] font-medium border border-line text-cream"
+                              className={`shrink-0 h-11 px-4 rounded-lg text-[15px] font-semibold ${idx === 0 ? 'bg-ink text-ground' : 'bg-surface border border-line text-ink'}`}
                             >
                               {copied === m.part_number ? 'Copied' : 'Copy'}
                             </button>
                           </li>
                         ))}
                       </ul>
-                      <p className="mt-2 text-[10px] text-subtle leading-snug">
+                      <p className="mt-2 text-[14px] text-ink-2 leading-snug">
                         {result.catalog === 'your_car'
-                          ? 'From the maker’s catalog for your car.'
-                          : 'From the maker’s catalog for the same model — check against your VIN.'}{' '}
-                        Double-check with the shop before you buy.
+                          ? 'From the maker’s catalogue for your car.'
+                          : 'From the maker’s catalogue for the same model. Check it against your VIN.'}{' '}
+                        Check with the shop before you buy.
                       </p>
                     </>
                   ) : (
-                    <p className="mt-1 text-[12px] text-muted leading-snug">
+                    <p className="mt-1 text-base text-ink-2 leading-snug">
                       {result.catalog === 'no_car'
                         ? 'Add your car to get the exact part number.'
-                        : 'No number for this part in your car’s catalog yet. Ask Earl, or take the name and old part to the shop.'}
+                        : 'No number for this part in your car’s catalogue yet. Ask Earl, or take the name and the old part to the shop.'}
                     </p>
                   )}
                 </div>
 
-                {id.tips && <p className="mt-4 text-[11px] text-muted leading-snug">Tip: {id.tips}</p>}
+                {id.tips && <p className="mt-4 text-base text-ink-2 leading-snug"><span className="font-semibold text-ink">Tip:</span> {id.tips}</p>}
 
-                <div className="mt-5 grid grid-cols-2 gap-2">
+                <div className="mt-6 flex flex-col gap-2.5">
                   <Link
                     href={`/?q=${encodeURIComponent(searchText)}`}
-                    className="rounded-lg py-2.5 text-center text-[12px] font-semibold bg-brass text-charcoal"
+                    className="h-14 rounded-lg flex items-center justify-center text-[17px] font-semibold bg-accent text-ink"
                   >
-                    Search for it
+                    Search for this part
                   </Link>
                   {result.catalog === 'no_car' ? (
-                    <Link href="/onboarding" className="rounded-lg py-2.5 text-center text-[12px] font-semibold border border-line text-cream">
+                    <Link href="/onboarding" className="h-14 rounded-lg flex items-center justify-center text-[17px] font-semibold bg-surface border border-line text-ink">
                       Add my car
                     </Link>
                   ) : (
-                    <Link href="/profile" className="rounded-lg py-2.5 text-center text-[12px] font-semibold border border-line text-cream">
-                      Ask Earl
-                    </Link>
+                    <div className="mt-2">
+                      <EarlBubble
+                        line="Not sure this is the right part? Tell me what you see and I'll help."
+                        action="Ask Earl"
+                        href="/profile?earl=1"
+                      />
+                    </div>
                   )}
                 </div>
               </>

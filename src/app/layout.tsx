@@ -1,29 +1,35 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Bricolage_Grotesque } from "next/font/google";
+import { Libre_Franklin, Newsreader, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import TabBar from "@/components/TabBar";
 
-const geist = Geist({
-  variable: "--font-geist",
+// Libre Franklin: the plain, sturdy sans of newspaper pages. Body and controls.
+const franklin = Libre_Franklin({
+  variable: "--font-franklin",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+// Newsreader: a newspaper serif for headlines and big figures.
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
   subsets: ["latin"],
+  weight: ["500", "600"],
 });
 
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
+// Only for VINs, frame numbers and part numbers.
+const jetbrains = JetBrains_Mono({
+  variable: "--font-jetbrains",
   subsets: ["latin"],
+  weight: ["500"],
 });
 
 export const viewport: Viewport = {
-  themeColor: "#0F0E0D", // charcoal
+  themeColor: "#18160F", // masthead
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false, // Prevents zooming on inputs for an App-like feel
+  // Zoom stays allowed so people can enlarge part numbers. Inputs are 16px+,
+  // so phones don't auto-zoom when typing.
 };
 
 export const metadata: Metadata = {
@@ -36,7 +42,7 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
     title: "PartFinder",
   },
 };
@@ -47,12 +53,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full bg-charcoal antialiased">
+    <html lang="en" className="h-full bg-ground antialiased">
       <body
-        className={`${geist.variable} ${geistMono.variable} ${bricolage.variable} font-sans h-full overflow-hidden flex flex-col`}
+        className={`${franklin.variable} ${newsreader.variable} ${jetbrains.variable} font-sans text-ink h-full overflow-hidden flex flex-col`}
       >
         <div className="flex-1 overflow-y-auto pb-safe">
-          <main className="mx-auto max-w-md w-full min-h-full bg-charcoal shadow-xl relative pb-20">
+          <main className="mx-auto max-w-md w-full min-h-full bg-ground relative pb-24">
             {children}
           </main>
         </div>

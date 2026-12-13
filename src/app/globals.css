@@ -1,31 +1,59 @@
 @import "tailwindcss";
 
-
+/*
+  "Motor section" design tokens.
+  Picked by Darrius on Dec 13 2026. The world is the car pages of a Trinidad
+  daily paper: newsprint ground, black ink, a black masthead, prices set like a
+  listings column. One bright colour, the PartFinder yellow, marks the main
+  action and the best price. Built with the Impeccable and Unslop design rules:
+  no glows, no colour gradients, no looping animation, weights 400 to 600.
+  Every text colour below is at least 4.5:1 on the surfaces it sits on.
+*/
 @theme {
-  /* legacy blue — still used by pages not yet migrated to Brass & Charcoal */
-  --color-brand-50: #eff6ff;
-  --color-brand-100: #dbeafe;
-  --color-brand-500: #3b82f6;
-  --color-brand-600: #2563eb;
-  --color-brand-900: #1e3a8a;
+  /* surfaces */
+  --color-ground: #F2EEE3;        /* page background: newsprint */
+  --color-surface: #FBF9F4;       /* cards, sheets, inputs */
+  --color-sunken: #E7E2D5;        /* chips, nested fills, tracks */
+  --color-line: #D3CCBC;          /* hairlines, dividers */
+  --color-line-strong: #A39C8B;   /* control borders, unchecked boxes */
 
-  /* Brass & Charcoal tokens — see design-research/directions/brass-charcoal/tokens.md */
-  --color-charcoal: #0F0E0D;   /* page background */
-  --color-surface: #1C1A17;    /* cards */
-  --color-elevated: #2A2722;   /* chips, nested surfaces */
-  --color-line: #3A352D;       /* borders */
-  --color-cream: #F5F1EA;      /* primary text */
-  --color-muted: #9C948A;      /* secondary text */
-  --color-subtle: #6B6259;     /* tertiary text, disabled */
-  --color-brass: #C9A158;      /* accent */
-  --color-brass-light: #D9B26A;/* accent hover */
-  --color-live: #5DBB7C;       /* positive / live */
-  --color-warm: #D4A574;       /* attention / pending */
-  --color-flag: #CE1126;       /* Trinidad red, errors */
+  /* text */
+  --color-ink: #18160F;           /* primary text, the masthead */
+  --color-ink-2: #4A4538;         /* secondary text */
+  --color-ink-3: #655F51;         /* tertiary text */
 
-  --font-sans: var(--font-geist), "Inter", sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-display: var(--font-bricolage), var(--font-geist), sans-serif;
+  /* masthead (black band at the top of each screen) */
+  --color-mast: #18160F;
+  --color-mast-ink: #F2EEE3;
+  --color-mast-ink-2: #BDB6A6;
+  --color-mast-line: #4A4538;
+
+  /* accent: PartFinder yellow, always with ink text on top */
+  --color-accent: #FFC20E;
+  --color-accent-hover: #F2B400;
+  --color-accent-ink: #6F4A00;    /* yellow-family text on light surfaces */
+  --color-highlight: #FFE58A;     /* highlighter mark: the best price */
+
+  /* car ID plate (Garage) */
+  --color-plate: #E7E2D5;
+  --color-plate-cell: #FBF9F4;
+
+  /* status */
+  --color-ok: #1D6233;
+  --color-ok-bg: #E0EBDB;
+  --color-due: #6F4500;
+  --color-due-bg: #F4E7CC;
+  --color-danger: #9E2117;
+  --color-danger-bg: #F5E0DB;
+
+  /* Trinidad & Tobago flag (decoration only) */
+  --color-flag: #CE1126;
+
+  --font-sans: var(--font-franklin), system-ui, sans-serif;
+  --font-display: var(--font-newsreader), Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer utilities {
@@ -35,10 +63,64 @@
   .pt-safe {
     padding-top: env(safe-area-inset-top);
   }
+  /* dotted leader between a label and its value, like a listings column */
+  .leader {
+    flex: 1 1 auto;
+    min-width: 12px;
+    border-bottom: 1.5px dotted var(--color-ink-3);
+    transform: translateY(-4px);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  /* one entrance: a short fade and rise for the main content */
+  .enter {
+    animation: enter 0.42s var(--ease-out-expo) both;
+  }
+}
+
+@keyframes enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
 }
 
 body {
   /* Prevent pull-to-refresh on mobile for an app-like feel */
   overscroll-behavior-y: none;
   -webkit-tap-highlight-color: transparent;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: var(--color-highlight);
+  color: var(--color-ink);
+}
+
+input, textarea {
+  caret-color: var(--color-ink);
+}
+
+/* Clear focus for keyboard and switch users */
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Masthead: the black band at the top of every screen, with a thin ink rule
+   set just below it, the way a newspaper section opens. */
+@layer components {
+  .mast {
+    background: var(--color-mast);
+    color: var(--color-mast-ink);
+    box-shadow: 0 2px 0 var(--color-ground), 0 5px 0 var(--color-ink);
+    margin-bottom: 5px;
+  }
 }

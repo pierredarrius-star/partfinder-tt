@@ -46,19 +46,21 @@ export default function TabBar() {
   if (!TABS.some(t => t.href === pathname)) return null
 
   return (
-    <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 flex items-center justify-around pt-3 pb-6 bg-charcoal/90 backdrop-blur-xl border-t border-line">
+    <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 grid grid-cols-3 px-3 pt-2 pb-[max(env(safe-area-inset-bottom),14px)] bg-surface border-t border-line">
       {TABS.map(tab => {
         const active = pathname === tab.href
         return (
           <Link
             key={tab.href}
             href={tab.href}
-            className={`flex flex-col items-center gap-1 px-4 ${active ? 'text-brass' : 'text-subtle'}`}
+            aria-current={active ? 'page' : undefined}
+            className={`relative flex flex-col items-center justify-center gap-1 min-h-[56px] text-[13px] ${active ? 'text-ink font-semibold' : 'text-ink-2 font-medium'}`}
           >
-            {tab.icon}
-            <span className={`text-[10px] tracking-wide ${active ? 'font-semibold' : 'font-medium'}`}>
-              {tab.label}
+            {active && <span className="absolute -top-2 inset-x-5 h-[3px] bg-ink" aria-hidden="true" />}
+            <span className="flex items-center justify-center h-8 w-14">
+              {tab.icon}
             </span>
+            {tab.label}
           </Link>
         )
       })}

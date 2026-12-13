@@ -99,9 +99,7 @@ function ResultsContent() {
     if (b.price == null) return -1;
     return a.price - b.price;
   });
-  const best = sorted[0];
-  const rest = sorted.slice(1);
-  const stillChecking = Math.max(totalContacted - responses.length, 0);
+    const stillChecking = Math.max(totalContacted - responses.length, 0);
 
   const firstReply = responses.length
     ? [...responses].sort((a, b) => ((a.responded_at ?? "") < (b.responded_at ?? "") ? -1 : 1))[0]
@@ -110,92 +108,102 @@ function ResultsContent() {
   const headline =
     responses.length === 0
       ? totalContacted > 0
-        ? "Request sent.\nShops checking their shelves…"
-        : "Blasting your request…"
+        ? "Request sent. Shops are checking their shelves."
+        : "Sending your request to shops…"
       : stillChecking > 0
-        ? `${responses.length} quote${responses.length !== 1 ? "s" : ""} in.\nShops still replying…`
-        : `${responses.length} quote${responses.length !== 1 ? "s" : ""} in.`;
+        ? `${responses.length} ${responses.length !== 1 ? "prices" : "price"} in. More shops are still replying.`
+        : `${responses.length} ${responses.length !== 1 ? "prices" : "price"} in.`;
+
+  const Tick = () => (
+    <span className="w-6 h-6 rounded-full flex items-center justify-center bg-ok-bg shrink-0" aria-hidden="true">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1D6233" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+    </span>
+  );
 
   return (
-    <div className="flex flex-col min-h-screen bg-charcoal relative">
+    <div className="flex flex-col min-h-screen bg-ground relative">
       {/* pinned request context */}
-      <header className="pt-safe px-6 pt-3 pb-3 flex items-center gap-3 border-b border-line sticky top-0 bg-charcoal z-10">
+      <header className="mast pt-safe px-5 pt-3 pb-3 flex items-center gap-3  sticky top-0  z-10">
         <Link
           href="/"
-          className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 bg-surface border border-line"
+          aria-label="Back to search"
+          className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0 border border-mast-line text-mast-ink"
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9C948A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="m15 18-6-6 6-6" />
           </svg>
         </Link>
         <div className="flex-1 min-w-0">
-          <div className="text-[15px] font-semibold truncate text-cream">{partTitle}</div>
+          <div className="text-[19px] font-semibold truncate text-mast-ink">{partTitle}</div>
           {vehicleSub && (
-            <div className="font-mono text-[10px] mt-0.5 text-muted uppercase truncate">{vehicleSub}</div>
+            <div className="text-[14px] mt-0.5 text-mast-ink-2 truncate">{vehicleSub}</div>
           )}
         </div>
         {live && (
-          <span className="font-mono text-[9px] tracking-widest uppercase px-1.5 py-0.5 rounded shrink-0 flex items-center gap-1.5 bg-live/10 text-live">
-            <span className="w-1.5 h-1.5 rounded-full bg-live animate-pulse" />
-            LIVE
+          <span className="text-[14px] font-semibold px-2.5 py-1 rounded-lg shrink-0 flex items-center gap-1.5 bg-ok-bg text-ok">
+            <span className="w-2 h-2 rounded-full bg-ok " aria-hidden="true" />
+            Live
           </span>
         )}
       </header>
 
       {/* tabs */}
-      <div className="border-b border-line px-4 flex gap-0 bg-charcoal">
-        <button
-          onClick={() => setActiveTab("online")}
-          className={`flex-1 py-3 text-sm font-semibold border-b-2 transition-colors ${
-            activeTab === "online" ? "border-brass text-brass" : "border-transparent text-subtle"
-          }`}
-        >
-          Online
-          {!webLoading && webResults.length > 0 && (
-            <span className="ml-1.5 bg-elevated text-muted text-[10px] font-bold px-1.5 py-0.5 rounded-full font-mono">
-              {webResults.length}
-            </span>
-          )}
-        </button>
-        <button
-          onClick={() => setActiveTab("whatsapp")}
-          className={`flex-1 py-3 text-sm font-semibold border-b-2 transition-colors ${
-            activeTab === "whatsapp" ? "border-brass text-brass" : "border-transparent text-subtle"
-          }`}
-        >
-          Shop quotes
-          {responses.length > 0 && (
-            <span className="ml-1.5 bg-live/10 text-live text-[10px] font-bold px-1.5 py-0.5 rounded-full font-mono">
-              {responses.length}
-            </span>
-          )}
-        </button>
+      <div className="px-5 pt-3 bg-ground" role="tablist">
+        <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-sunken">
+          <button
+            role="tab"
+            aria-selected={activeTab === "online"}
+            onClick={() => setActiveTab("online")}
+            className={`h-11 rounded-lg text-base font-semibold transition-colors flex items-center justify-center gap-2 ${
+              activeTab === "online" ? "bg-surface text-ink border border-line" : "text-ink-2"
+            }`}
+          >
+            Online
+            {!webLoading && webResults.length > 0 && (
+              <span className="bg-line text-ink text-[13px] font-semibold px-2 py-0.5 rounded-full">{webResults.length}</span>
+            )}
+          </button>
+          <button
+            role="tab"
+            aria-selected={activeTab === "whatsapp"}
+            onClick={() => setActiveTab("whatsapp")}
+            className={`h-11 rounded-lg text-base font-semibold transition-colors flex items-center justify-center gap-2 ${
+              activeTab === "whatsapp" ? "bg-surface text-ink border border-line" : "text-ink-2"
+            }`}
+          >
+            Shop prices
+            {responses.length > 0 && (
+              <span className="bg-ok-bg text-ok text-[13px] font-semibold px-2 py-0.5 rounded-full">{responses.length}</span>
+            )}
+          </button>
+        </div>
       </div>
 
-      <main className="flex-1 px-6 py-5 pb-16">
+      <main className="flex-1 px-5 py-5 pb-16">
 
         {/* ── Online tab ── */}
         {activeTab === "online" && (
           <div>
             {webLoading && (
-              <div className="py-20 flex flex-col items-center justify-center text-center">
-                <div className="w-10 h-10 border-2 border-line border-t-brass rounded-full animate-spin mb-3" />
-                <p className="text-sm font-medium text-muted">Searching online catalogs…</p>
+              <div className="space-y-2" aria-busy="true">
+                <p className="text-base font-medium text-ink-2 mb-3">Searching online catalogues…</p>
+                <div className="h-24 rounded-xl bg-sunken animate-pulse" />
+                <div className="h-24 rounded-xl bg-sunken animate-pulse" />
+                <div className="h-24 rounded-xl bg-sunken animate-pulse" />
               </div>
             )}
 
             {!webLoading && webResults.length === 0 && (
-              <div className="py-20 flex flex-col items-center justify-center text-center">
-                <p className="text-2xl mb-2">🔍</p>
-                <p className="text-sm font-medium text-muted">No online listings found.</p>
-                <p className="text-xs text-subtle mt-1">Check Shop quotes for supplier replies.</p>
+              <div className="py-12 px-6 rounded-xl bg-surface border border-line text-center">
+                <p className="text-[17px] font-semibold text-ink">No online listings found</p>
+                <p className="text-base text-ink-2 mt-1">Check Shop prices for replies from local shops.</p>
               </div>
             )}
 
             {!webLoading && webResults.length > 0 && (
               <div className="space-y-2">
-                <p className="font-mono text-[10px] tracking-widest uppercase text-subtle mb-2">
-                  {webResults.length} LISTING{webResults.length !== 1 ? "S" : ""} FOUND ONLINE
+                <p className="text-base font-semibold text-ink-2 mb-2">
+                  {webResults.length} {webResults.length !== 1 ? "listings" : "listing"} found online
                 </p>
                 {webResults.map((result) => (
                   <a
@@ -203,32 +211,32 @@ function ResultsContent() {
                     href={result.product_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block rounded-xl bg-surface border border-line p-4 hover:border-brass/50 transition-colors active:scale-[0.99]"
+                    className="block rounded-xl bg-surface border border-line p-4 hover:border-ink transition-colors active:scale-[0.99]"
                   >
                     <div className="flex justify-between items-start gap-3">
                       <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-cream text-sm leading-tight truncate">
+                        <p className="font-semibold text-ink text-[17px] leading-tight">
                           {result.part_name}
                         </p>
                         {result.description && (
-                          <p className="text-xs text-muted mt-0.5 line-clamp-2">{result.description}</p>
+                          <p className="text-[15px] text-ink-2 mt-1 line-clamp-2">{result.description}</p>
                         )}
-                        <p className="text-xs text-brass font-medium mt-1.5 flex items-center gap-1">
-                          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <p className="text-[15px] text-ink font-medium mt-2 flex items-center gap-1.5 underline underline-offset-4">
+                          {result.site_name}
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                             <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
                             <polyline points="15 3 21 3 21 9" />
                             <line x1="10" y1="14" x2="21" y2="3" />
                           </svg>
-                          {result.site_name}
                         </p>
                       </div>
                       <div className="text-right shrink-0">
                         {result.price != null ? (
-                          <p className="font-mono text-base font-semibold text-cream">
+                          <p className="text-[19px] font-semibold text-ink tabular-nums">
                             {result.currency} {result.price.toFixed(2)}
                           </p>
                         ) : (
-                          <p className="text-xs text-subtle italic">See site</p>
+                          <p className="text-[15px] text-ink-2">See site</p>
                         )}
                       </div>
                     </div>
@@ -239,155 +247,108 @@ function ResultsContent() {
           </div>
         )}
 
-        {/* ── Shop quotes tab ── */}
+        {/* ── Shop prices tab ── */}
         {activeTab === "whatsapp" && (
           <div>
-            {/* headline state — say where things are in plain words */}
-            <h2 className="font-display text-[24px] font-bold leading-tight text-cream whitespace-pre-line">
+            {/* headline state in plain words */}
+            <h2 className="font-display text-[26px] font-semibold leading-tight text-ink" aria-live="polite">
               {headline}
             </h2>
 
-            {/* blast timeline — timestamped ticks prove the blast is real */}
-            <div className="mt-4 rounded-xl px-4 py-3.5 bg-surface border border-line">
-              <div className="flex gap-3">
-                <div className="flex flex-col items-center pt-0.5">
-                  <span className="w-4 h-4 rounded-full flex items-center justify-center bg-live/15 shrink-0">
-                    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#5DBB7C" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+            {/* timeline: timestamped ticks show the request really went out */}
+            <ol className="mt-4 rounded-xl px-4 py-4 bg-surface border border-line space-y-3">
+              <li className="flex items-start gap-3">
+                <Tick />
+                <span className="flex-1 text-base text-ink">
+                  Request sent to <strong>{totalContacted || "the"}</strong> {totalContacted !== 1 ? "shops" : "shop"} on WhatsApp
+                </span>
+                <span className="text-[14px] shrink-0 text-ink-3 tabular-nums">{fmtTime(inquiryData?.created_at ?? null)}</span>
+              </li>
+              {firstReply && (
+                <li className="flex items-start gap-3">
+                  <Tick />
+                  <span className="flex-1 text-base text-ink">
+                    First price from <strong>{firstReply.suppliers?.name ?? "a shop"}</strong>
                   </span>
-                  {(firstReply || stillChecking > 0) && <span className="w-px flex-1 my-1 bg-line" />}
-                  {firstReply && (
-                    <span className="w-4 h-4 rounded-full flex items-center justify-center bg-live/15 shrink-0">
-                      <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#5DBB7C" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
-                    </span>
-                  )}
-                  {firstReply && stillChecking > 0 && <span className="w-px flex-1 my-1 bg-line" />}
-                  {stillChecking > 0 && (
-                    <span className="w-4 h-4 rounded-full flex items-center justify-center shrink-0">
-                      <span className="w-2 h-2 rounded-full bg-live animate-pulse" />
-                    </span>
-                  )}
-                </div>
-                <div className="flex-1 space-y-2.5 text-[12px] text-cream">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span>
-                      Request sent to <strong>{totalContacted || "the"}</strong> shop{totalContacted !== 1 ? "s" : ""} on WhatsApp
-                    </span>
-                    <span className="font-mono text-[10px] shrink-0 text-subtle">
-                      {fmtTime(inquiryData?.created_at ?? null)}
-                    </span>
-                  </div>
-                  {firstReply && (
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span>
-                        First quote back — <strong>{firstReply.suppliers?.name ?? "a shop"}</strong>
-                      </span>
-                      <span className="font-mono text-[10px] shrink-0 text-subtle">{fmtTime(firstReply.responded_at)}</span>
-                    </div>
-                  )}
-                  {stillChecking > 0 && (
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-muted">
-                        {stillChecking} shop{stillChecking !== 1 ? "s" : ""} still checking their shelf…
-                      </span>
-                      <span className="font-mono text-[10px] shrink-0 text-subtle">NOW</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
+                  <span className="text-[14px] shrink-0 text-ink-3 tabular-nums">{fmtTime(firstReply.responded_at)}</span>
+                </li>
+              )}
+              {stillChecking > 0 && (
+                <li className="flex items-start gap-3">
+                  <span className="w-6 h-6 flex items-center justify-center shrink-0" aria-hidden="true">
+                    <span className="w-2.5 h-2.5 rounded-full bg-due" />
+                  </span>
+                  <span className="flex-1 text-base text-ink-2">
+                    {stillChecking} {stillChecking !== 1 ? "shops are" : "shop is"} still checking
+                  </span>
+                  <span className="text-[14px] shrink-0 text-ink-3">Now</span>
+                </li>
+              )}
+            </ol>
 
-            {/* quotes — count in header, cheapest first */}
+            {/* prices, cheapest first */}
             {responses.length > 0 && (
               <section className="pt-6">
-                <div className="flex items-baseline justify-between mb-2.5">
-                  <span className="font-mono text-[10px] tracking-widest uppercase text-subtle">
-                    QUOTES ({responses.length})
-                  </span>
-                  <span className="font-mono text-[10px] tracking-widest uppercase text-subtle">CHEAPEST FIRST</span>
+                <div className="flex items-baseline justify-between border-t-2 border-ink pt-2">
+                  <h3 className="font-display text-[22px] font-semibold text-ink">Shop prices ({responses.length})</h3>
+                  <span className="text-[14px] text-ink-2">Cheapest first</span>
                 </div>
 
-                {/* best quote — the brass hero card */}
-                {best && (
-                  <article
-                    className="rounded-2xl p-4 mb-2 border"
-                    style={{
-                      background: "linear-gradient(160deg, rgba(201,161,88,0.08), rgba(201,161,88,0.015) 55%), #1C1A17",
-                      borderColor: "rgba(201,161,88,0.35)",
-                      boxShadow: "0 0 0 1px rgba(201,161,88,0.1), 0 12px 32px rgba(0,0,0,0.3)",
-                    }}
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          {best.price != null && (
-                            <span className="font-mono text-[9px] tracking-widest uppercase px-1.5 py-0.5 rounded bg-brass text-charcoal">
-                              BEST PRICE
-                            </span>
-                          )}
-                          <span className="font-mono text-[9px] tracking-widest uppercase px-1.5 py-0.5 rounded bg-live/10 text-live">
-                            IN STOCK
+                {/* a listings column: shop, dotted leader, price. The best price is marked like a highlighter. */}
+                <ol className="divide-y divide-line border-b border-line">
+                  {sorted.map((q, i) => {
+                    const isBest = i === 0 && q.price != null;
+                    const meta = [
+                      q.suppliers?.store_location ?? "Trinidad",
+                      q.responded_at ? `replied ${fmtTime(q.responded_at)}` : null,
+                    ].filter(Boolean).join(" · ");
+                    return (
+                      <li key={q.id} className="py-3.5">
+                        <div className={`flex items-baseline gap-2 ${isBest ? "bg-highlight -mx-2 px-2 py-1.5 rounded-md" : ""}`}>
+                          <h4 className="text-[17px] font-semibold text-ink truncate min-w-0">
+                            {q.suppliers?.name ?? "Supplier"}
+                          </h4>
+                          <span className="leader" aria-hidden="true" />
+                          <span className="font-display text-[22px] font-semibold leading-none text-ink tabular-nums shrink-0">
+                            {q.price != null ? `TT$${q.price}` : "Ask in store"}
                           </span>
                         </div>
-                        <h3 className="text-[15px] font-semibold mt-2 truncate text-cream">
-                          {best.suppliers?.name ?? "Supplier"}
-                        </h3>
-                        <div className="text-[11px] mt-0.5 text-muted">
-                          {[best.suppliers?.store_location ?? "Trinidad", best.responded_at ? `replied ${fmtTime(best.responded_at)}` : null]
-                            .filter(Boolean)
-                            .join(" · ")}
+                        <div className="mt-1 text-[14px] text-ink-2 flex flex-wrap gap-x-2">
+                          {isBest && <span className="font-semibold text-ink">Best price</span>}
+                          <span className="text-ok font-medium">In stock</span>
+                          {meta && <span>{meta}</span>}
                         </div>
-                      </div>
-                      <div className="text-right shrink-0">
-                        {best.price != null ? (
-                          <div className="font-mono text-[24px] font-semibold leading-none text-brass">
-                            TT${best.price}
-                          </div>
-                        ) : (
-                          <div className="text-[12px] text-muted">Price on pickup</div>
+                        {q.response_text && (
+                          <p className="mt-2 pl-3 border-l-2 border-line-strong text-[15px] leading-snug text-ink-2">
+                            &ldquo;{q.response_text}&rdquo;
+                          </p>
                         )}
-                      </div>
-                    </div>
-                    {best.response_text && (
-                      <div className="mt-3 px-3 py-2 rounded-lg text-[12px] leading-snug bg-charcoal border border-line text-muted">
-                        &ldquo;{best.response_text}&rdquo;
-                      </div>
-                    )}
-                    {best.suppliers?.phone_number && (
-                      <a
-                        href={`tel:${best.suppliers.phone_number}`}
-                        className="mt-3 w-full py-2.5 rounded-lg font-semibold text-[13px] flex items-center justify-center bg-brass hover:bg-brass-light text-charcoal transition-colors active:scale-[0.98]"
-                      >
-                        Call {best.suppliers.name ?? "shop"} — {best.suppliers.phone_number}
-                      </a>
-                    )}
-                  </article>
-                )}
-
-                {/* the rest — compact rows */}
-                {rest.map((q) => (
-                  <article key={q.id} className="rounded-xl px-4 py-3.5 mb-2 bg-surface border border-line">
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <h3 className="text-[14px] font-semibold truncate text-cream">{q.suppliers?.name ?? "Supplier"}</h3>
-                          <span className="font-mono text-[9px] tracking-widest uppercase px-1.5 py-0.5 rounded shrink-0 bg-live/10 text-live">
-                            IN STOCK
-                          </span>
-                        </div>
-                        <div className="text-[11px] mt-0.5 text-muted truncate">
-                          {[q.suppliers?.store_location, q.response_text ? `"${q.response_text}"` : null].filter(Boolean).join(" · ")}
-                        </div>
-                      </div>
-                      <div className="font-mono text-[17px] font-semibold shrink-0 text-cream">
-                        {q.price != null ? `TT$${q.price}` : "—"}
-                      </div>
-                    </div>
-                  </article>
-                ))}
+                        {q.suppliers?.phone_number && (
+                          isBest ? (
+                            <a
+                              href={`tel:${q.suppliers.phone_number}`}
+                              className="mt-3 w-full h-14 rounded-lg font-semibold text-[17px] flex items-center justify-center gap-2 bg-accent hover:bg-accent-hover text-ink transition-colors active:scale-[0.98]"
+                            >
+                              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.1 9.9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
+                              Call {q.suppliers.name ?? "the shop"}
+                            </a>
+                          ) : (
+                            <a
+                              href={`tel:${q.suppliers.phone_number}`}
+                              className="mt-2.5 h-11 px-4 rounded-lg inline-flex items-center text-[15px] font-semibold bg-surface border border-line-strong text-ink"
+                            >
+                              Call {q.suppliers.phone_number}
+                            </a>
+                          )
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
 
                 {stillChecking > 0 && (
-                  <p className="w-full text-center py-2.5 font-mono text-[10px] tracking-widest uppercase text-subtle">
-                    {stillChecking} SHOP{stillChecking !== 1 ? "S" : ""} HAVEN&apos;T REPLIED YET — HANG TIGHT
+                  <p className="w-full text-center py-3 text-[15px] text-ink-2">
+                    {stillChecking} {stillChecking !== 1 ? "shops haven't" : "shop hasn't"} replied yet. We&apos;ll add them here as they come in.
                   </p>
                 )}
               </section>
@@ -395,11 +356,11 @@ function ResultsContent() {
 
             {/* waiting state below the timeline */}
             {responses.length === 0 && (
-              <div className="py-14 flex flex-col items-center justify-center text-center">
-                <div className="w-10 h-10 border-2 border-line border-t-brass rounded-full animate-spin mb-4" />
-                <p className="text-sm font-medium text-muted">Waiting for the first quote…</p>
-                <p className="text-xs text-subtle mt-1 max-w-[240px]">
-                  Shops usually reply within a few minutes during opening hours.
+              <div className="py-12 flex flex-col items-center justify-center text-center">
+                <div className="w-10 h-10 border-[3px] border-line border-t-ink rounded-full animate-spin mb-4" aria-hidden="true" />
+                <p className="text-[17px] font-semibold text-ink">Waiting for the first price…</p>
+                <p className="text-base text-ink-2 mt-1">
+                  Shops usually reply within a few minutes during opening hours. You can leave this page; prices also show in your Inbox.
                 </p>
               </div>
             )}
@@ -412,7 +373,7 @@ function ResultsContent() {
 
 export default function SearchResults() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-charcoal p-10 text-center text-muted">Loading…</div>}>
+    <Suspense fallback={<div className="min-h-screen bg-ground p-10 text-center text-base text-ink-2">Loading…</div>}>
       <ResultsContent />
     </Suspense>
   );

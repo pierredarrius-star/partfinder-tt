@@ -82,86 +82,86 @@ export default function Inbox() {
     return (
       <Link
         href={`/results?id=${inquiry.id}&q=${encodeURIComponent(partTitle)}`}
-        className={`w-full flex items-center gap-3 px-3.5 py-3.5 rounded-xl mb-2 bg-surface border ${live ? 'border-brass/30' : 'border-line'}`}
+        className="w-full flex items-center gap-3 px-4 py-3.5 min-h-[76px] rounded-xl mb-2 bg-surface border border-line active:scale-[0.99] transition-transform"
       >
-        <div className="relative shrink-0">
-          <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-elevated">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9A158" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
-            </svg>
-          </div>
-          {live && (
-            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-live animate-pulse border-2 border-surface" />
-          )}
-        </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline justify-between gap-2">
-            <span className="text-[14px] font-semibold truncate text-cream">{partTitle}</span>
-            <span className="font-mono text-[10px] shrink-0 text-subtle">{fmtWhen(inquiry.created_at)}</span>
+            <span className="text-[17px] font-semibold truncate text-ink">{partTitle}</span>
+            <span className="text-[14px] shrink-0 text-ink-3">{fmtWhen(inquiry.created_at)}</span>
           </div>
           <div className="flex items-center gap-2 mt-1.5">
             {agg && agg.count > 0 ? (
               <>
-                <span className="font-mono text-[9px] tracking-widest uppercase px-1.5 py-0.5 rounded bg-live/10 text-live">
-                  {agg.count} QUOTE{agg.count !== 1 ? 'S' : ''}
+                <span className="text-[14px] font-semibold px-2.5 py-0.5 rounded-lg bg-ok-bg text-ok">
+                  {agg.count} {agg.count !== 1 ? 'prices' : 'price'}
                 </span>
                 {agg.best != null && (
-                  <span className="font-mono text-[10px] text-brass">best TT${agg.best}</span>
+                  <span className="text-[15px] font-semibold text-ink">Best TT${agg.best}</span>
                 )}
               </>
             ) : (
-              <span className="font-mono text-[9px] tracking-widest uppercase px-1.5 py-0.5 rounded bg-elevated text-muted">
-                {live ? 'WAITING ON SHOPS' : 'NO QUOTES'}
+              <span className={`text-[14px] font-semibold px-2.5 py-0.5 rounded-lg flex items-center gap-1.5 ${live ? 'bg-due-bg text-due' : 'bg-sunken text-ink-2'}`}>
+                {live && <span className="w-2 h-2 rounded-full bg-due animate-pulse" aria-hidden="true" />}
+                {live ? 'Waiting on shops' : 'No prices'}
               </span>
             )}
           </div>
         </div>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#655F51" strokeWidth="2" strokeLinecap="round" className="shrink-0" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
       </Link>
     )
   }
 
   return (
-    <div className="flex flex-col min-h-screen bg-charcoal">
+    <div className="flex flex-col min-h-screen bg-ground">
 
       {/* header */}
-      <header className="pt-safe px-6 pt-6 pb-2 flex items-center justify-between">
-        <h1 className="font-display text-2xl font-bold tracking-tight text-cream">Inbox</h1>
+      <header className="mast pt-safe px-5 pt-4 pb-4 flex items-center justify-between">
+        <h1 className="font-display text-[30px] font-semibold text-mast-ink">Inbox</h1>
         <Link
           href="/profile"
-          className="w-10 h-10 rounded-full flex items-center justify-center"
-          style={{ background: 'linear-gradient(135deg, #C9A158, #8b6f3d)', boxShadow: '0 0 0 2px rgba(201,161,88,0.2)' }}
+          aria-label="Your garage and account"
+          className="w-11 h-11 rounded-full flex items-center justify-center border border-mast-line text-mast-ink"
         >
-          <span className="font-display text-sm font-bold text-charcoal">{initial || '•'}</span>
+          <span className="text-base font-semibold text-mast-ink">{initial || '?'}</span>
         </Link>
       </header>
 
-      <main className="flex-1 px-6 pt-2 pb-28">
+      <main className="flex-1 px-5 pt-2 pb-28">
 
-        {loading && <div className="py-20" />}
+        {loading && (
+          <div className="space-y-2 pt-2" aria-busy="true">
+            <div className="h-[76px] rounded-xl bg-sunken animate-pulse" />
+            <div className="h-[76px] rounded-xl bg-sunken animate-pulse" />
+            <div className="h-[76px] rounded-xl bg-sunken animate-pulse" />
+          </div>
+        )}
 
         {!loading && inquiries.length === 0 && (
-          <div className="py-20 flex flex-col items-center justify-center text-center">
-            <svg className="text-subtle mb-4" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <div className="mt-6 py-12 px-6 rounded-xl bg-surface border border-line flex flex-col items-center text-center">
+            <svg className="text-ink-3 mb-4" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
             </svg>
-            <h2 className="text-base font-bold text-cream mb-1">Nothing here yet</h2>
-            <p className="text-sm text-muted max-w-[240px]">
-              Ask for a part on the <Link href="/" className="text-brass">Search</Link> tab — your requests and shop quotes land here.
+            <h2 className="text-[19px] font-semibold text-ink mb-1">Nothing here yet</h2>
+            <p className="text-base text-ink-2">
+              When you search for a part, your request and the shops&apos; prices show up here.
             </p>
+            <Link href="/" className="mt-5 h-12 px-6 rounded-lg flex items-center bg-accent text-ink text-base font-semibold">
+              Search for a part
+            </Link>
           </div>
         )}
 
         {liveRows.length > 0 && (
           <section className="pt-2">
-            <div className="font-mono text-[10px] tracking-widest uppercase mb-2 text-subtle">LIVE</div>
+            <h2 className="font-display text-[20px] font-semibold text-ink border-t-2 border-ink pt-2 mb-2">Waiting for prices</h2>
             {liveRows.map(i => <Row key={i.id} inquiry={i} live />)}
           </section>
         )}
 
         {earlierRows.length > 0 && (
-          <section className="pt-3">
-            <div className="font-mono text-[10px] tracking-widest uppercase mb-2 text-subtle">EARLIER</div>
+          <section className="pt-4">
+            <h2 className="font-display text-[20px] font-semibold text-ink border-t-2 border-ink pt-2 mb-2">Earlier</h2>
             {earlierRows.map(i => <Row key={i.id} inquiry={i} live={false} />)}
           </section>
         )}

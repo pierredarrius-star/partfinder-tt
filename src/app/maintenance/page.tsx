@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import EarlBubble from '@/components/EarlBubble'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createBrowserSupabaseClient } from '@/lib/supabase'
@@ -23,8 +24,8 @@ type Vehicle = {
 const titleCase = (s: string | null) => s ? s.replace(/\b\w/g, c => c.toUpperCase()) : ''
 
 const PILL: Record<string, string> = {
-  overdue: 'bg-flag/15 text-[#E05A6B]',
-  due: 'bg-warm/10 text-warm',
+  overdue: 'bg-danger-bg text-danger',
+  due: 'bg-due-bg text-due',
 }
 
 export default function MaintenancePage() {
@@ -185,116 +186,124 @@ export default function MaintenancePage() {
     .filter(t => t.done_at)
     .sort((a, b) => (a.done_at! > b.done_at! ? -1 : 1))
 
-  if (loading) return <div className="min-h-screen bg-charcoal" />
+  if (loading) return <div className="min-h-screen bg-ground" aria-busy="true" />
 
   return (
-    <div className="flex flex-col min-h-screen bg-charcoal">
+    <div className="flex flex-col min-h-screen bg-ground">
 
-      {/* header: back to Garage + car context + mileage */}
-      <header className="pt-safe px-6 pt-3 pb-3 flex items-center gap-3 border-b border-line sticky top-0 bg-charcoal z-10">
+      {/* header: back to Garage + car context */}
+      <header className="mast pt-safe px-5 pt-3 pb-3 flex items-center gap-3  sticky top-0  z-10">
         <Link
           href="/profile"
-          className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 bg-surface border border-line"
+          className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0 border border-mast-line text-mast-ink"
           aria-label="Back to Garage"
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9C948A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="m15 18-6-6 6-6"/>
           </svg>
         </Link>
         <div className="flex-1 min-w-0">
-          <div className="text-[15px] font-semibold text-cream">Maintenance</div>
-          <div className="font-mono text-[10px] mt-0.5 text-muted uppercase truncate">
+          <h1 className="font-display text-[24px] font-semibold leading-tight text-mast-ink">Maintenance</h1>
+          <div className="text-[14px] text-mast-ink-2 truncate">
             {[titleCase(vehicle?.brand ?? null), titleCase(vehicle?.name ?? null), vehicle?.model_code?.toUpperCase()].filter(Boolean).join(' · ')}
-          </div>
-        </div>
-        <div className="text-right shrink-0">
-          <div className="font-mono text-[13px] font-semibold text-cream">
-            {vehicle?.mileage_km != null ? `${vehicle.mileage_km.toLocaleString()} km` : '— km'}
-          </div>
-          <div className="flex items-center justify-end gap-2.5">
-            <OdometerScanButton onReading={km => { setMileagePrefill(String(km)); setMileageOpen(true) }} />
-            <button onClick={() => { setMileagePrefill(null); setMileageOpen(true) }} className="font-mono text-[9px] tracking-widest uppercase text-brass">
-              UPDATE
-            </button>
           </div>
         </div>
       </header>
 
-      <main className="flex-1 px-6 pb-28">
+      <main className="flex-1 px-5 pb-28">
 
-        {/* log a task — the only input this page needs: what + when */}
-        <button
-          onClick={() => setLogOpen(true)}
-          className="w-full mt-4 flex items-center justify-center gap-2 py-3 rounded-xl font-semibold text-[14px] bg-brass hover:bg-brass-light text-charcoal transition-colors active:scale-[0.98]"
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M5 12h14"/><path d="M12 5v14"/>
-          </svg>
-          Log a task
-        </button>
-        <p className="mt-1.5 text-center text-[10px] text-subtle">Just the task and the date — that&apos;s all we need.</p>
+        {/* mileage */}
+        <section className="mt-4 flex items-center gap-3 px-4 py-3.5 rounded-xl bg-surface border border-line">
+          <div className="flex-1 min-w-0">
+            <div className="text-[15px] text-ink-2">Mileage</div>
+            <div className="text-[22px] font-semibold text-ink tabular-nums">
+              {vehicle?.mileage_km != null ? `${vehicle.mileage_km.toLocaleString()} km` : 'Not added yet'}
+            </div>
+          </div>
+          <OdometerScanButton
+            className="w-12 h-12 rounded-lg bg-sunken shrink-0"
+            onReading={km => { setMileagePrefill(String(km)); setMileageOpen(true) }}
+          />
+          <button
+            onClick={() => { setMileagePrefill(null); setMileageOpen(true) }}
+            className="h-12 px-4 rounded-lg bg-ink text-ground text-base font-semibold shrink-0"
+          >
+            Update
+          </button>
+        </section>
 
-        {/* stale-mileage nudge — one quiet row, never a pop-up */}
+        {/* stale-mileage nudge: one quiet row, never a pop-up */}
         {vehicle && mileageIsStale(vehicle.mileage_updated_at) && (
           <button
             onClick={() => setMileageOpen(true)}
-            className="w-full mt-4 flex items-center gap-2.5 rounded-xl px-4 py-3 text-left bg-surface border border-warm/40"
+            className="w-full mt-2 rounded-xl px-4 py-3 text-left bg-due-bg"
           >
-            <span className="text-[15px] shrink-0">🛣️</span>
-            <span className="text-[12px] text-muted leading-snug">
+            <span className="text-[15px] text-due leading-snug">
               {vehicle.mileage_updated_at
-                ? <>Mileage was last updated {fmtDate(vehicle.mileage_updated_at.slice(0, 10))} — a quick update keeps predictions sharp.</>
-                : <>Add your current mileage — it&apos;s what makes service predictions possible.</>}
-              {' '}<span className="text-brass font-semibold">Update it</span>
+                ? <>Mileage was last updated {fmtDate(vehicle.mileage_updated_at.slice(0, 10))}. A new reading keeps the dates below accurate.</>
+                : <>Add your current mileage. It&apos;s what lets us work out when each service is due.</>}
+              {' '}<span className="font-semibold underline underline-offset-4">Update it</span>
             </span>
           </button>
         )}
 
-        {/* reminder opt-in — contextual, dismissible forever */}
+        {/* log a task: the only input this page needs is what and when */}
+        <button
+          onClick={() => setLogOpen(true)}
+          className="w-full mt-4 h-14 flex items-center justify-center gap-2 rounded-lg font-semibold text-[17px] bg-accent hover:bg-accent-hover text-ink transition-colors active:scale-[0.98]"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 12h14"/><path d="M12 5v14"/>
+          </svg>
+          Log a service
+        </button>
+        <p className="mt-1.5 text-center text-[14px] text-ink-3">Just what was done and the date. That&apos;s all we need.</p>
+
+        {/* reminder opt-in: contextual, dismissible forever */}
         <ReminderOptIn remindersEnabled={remindersEnabled} />
 
-        {/* SERVICE TRACKER — predictions from the owner's own records */}
-        <section className="pt-5">
-          <div className="font-mono text-[10px] tracking-widest uppercase mb-2 text-subtle">SERVICE TRACKER</div>
+        {/* service tracker: predictions from the owner's own records */}
+        <section className="pt-6">
+          <h2 className="font-display text-[20px] font-semibold text-ink border-t-2 border-ink pt-2 mb-2.5">Coming up</h2>
           {(vehicle ? trackedServicesFor(vehicle) : []).map(svc => {
             const p = vehicle ? predictService(svc, tasks, vehicle) : null
             if (!p) return null
             return (
               <div key={svc.key} className="rounded-xl px-4 py-3.5 mb-2 bg-surface border border-line">
                 <div className="flex items-center justify-between gap-3">
-                  <div className="text-[14px] font-semibold text-cream">{svc.label}</div>
+                  <div className="text-[17px] font-semibold text-ink">{svc.label}</div>
                   {p.status === 'overdue' && (
-                    <span className="font-mono text-[9px] tracking-widest uppercase px-1.5 py-0.5 rounded bg-flag/15 text-[#E05A6B]">OVERDUE</span>
+                    <span className="text-[14px] font-semibold px-2.5 py-1 rounded-lg bg-danger-bg text-danger shrink-0">Overdue</span>
                   )}
                   {p.status === 'soon' && (
-                    <span className="font-mono text-[9px] tracking-widest uppercase px-1.5 py-0.5 rounded bg-warm/10 text-warm">DUE SOON</span>
+                    <span className="text-[14px] font-semibold px-2.5 py-1 rounded-lg bg-due-bg text-due shrink-0">Due soon</span>
                   )}
                   {p.status === 'ok' && (
-                    <span className="font-mono text-[9px] tracking-widest uppercase px-1.5 py-0.5 rounded bg-live/10 text-live">ON TRACK</span>
+                    <span className="text-[14px] font-semibold px-2.5 py-1 rounded-lg bg-ok-bg text-ok shrink-0">On track</span>
                   )}
                 </div>
 
                 {p.status === 'unknown' ? (
-                  <p className="text-[11px] mt-1 text-muted">
-                    Not logged yet — log your last one (with the odometer) and predictions start.
+                  <p className="text-[15px] mt-1 text-ink-2">
+                    Not logged yet. Log the last time it was done (with the mileage) and we&apos;ll work out the next date.
                   </p>
                 ) : (
                   <>
-                    <p className="text-[12px] mt-1 text-cream">
-                      Next due ≈{' '}
-                      {p.dueDate && <span className="font-mono text-brass">{fmtDate(p.dueDate)}</span>}
+                    <p className="text-base mt-1 text-ink">
+                      Next due around{' '}
+                      {p.dueDate && <strong>{fmtDate(p.dueDate)}</strong>}
                       {p.dueKm != null && (
-                        <span className="font-mono text-muted">{p.dueDate ? ' · ' : ''}{p.dueKm.toLocaleString()} km</span>
+                        <span className="text-ink-2">{p.dueDate ? ' or ' : ''}{p.dueKm.toLocaleString()} km</span>
                       )}
                     </p>
-                    <p className="text-[10px] mt-0.5 text-subtle">
+                    <p className="text-[14px] mt-1 text-ink-3 leading-snug">
                       Last done {fmtDate(p.lastDoneDate, true)}
                       {p.lastOdometer != null && ` at ${p.lastOdometer.toLocaleString()} km`}
                       {p.kmPerDay != null
-                        ? ` · you drive ~${Math.round(p.kmPerDay)} km/day`
-                        : p.basis === 'date-only' ? ' · date-based — add odometer readings to sharpen this' : ''}
-                      {` · every ${svc.intervalKm.toLocaleString()} km${svc.intervalMonths != null ? ` or ${svc.intervalMonths} months` : ''}`}
-                      {svc.verified && ' — maker’s severe-use figure'}
+                        ? `. You drive about ${Math.round(p.kmPerDay)} km a day`
+                        : p.basis === 'date-only' ? '. Based on dates only; add mileage readings to sharpen this' : ''}
+                      {`. Every ${svc.intervalKm.toLocaleString()} km${svc.intervalMonths != null ? ` or ${svc.intervalMonths} months` : ''}`}
+                      {svc.verified && ' (maker’s figure for tough driving)'}.
                     </p>
                   </>
                 )}
@@ -303,12 +312,12 @@ export default function MaintenancePage() {
           })}
         </section>
 
-        {/* NEEDS ATTENTION */}
-        <section className="pt-5">
-          <div className="font-mono text-[10px] tracking-widest uppercase mb-2 text-subtle">NEEDS ATTENTION</div>
+        {/* needs attention */}
+        <section className="pt-6">
+          <h2 className="font-display text-[20px] font-semibold text-ink border-t-2 border-ink pt-2 mb-2.5">Needs attention</h2>
 
           {pending.length === 0 && (
-            <p className="text-[12px] text-subtle py-2">Nothing due — log upcoming work so it can remind you.</p>
+            <p className="text-base text-ink-2 py-1">Nothing due. Log upcoming work and we&apos;ll remind you.</p>
           )}
 
           {pending.map(t => {
@@ -316,65 +325,62 @@ export default function MaintenancePage() {
             return (
               <div
                 key={t.id}
-                className={`rounded-xl px-4 py-3.5 mb-2 flex items-center justify-between gap-3 bg-surface border ${s === 'overdue' ? 'border-flag/35' : 'border-warm/40'}`}
+                className={`rounded-xl px-4 py-3.5 mb-2 flex items-center justify-between gap-3 bg-surface border-2 ${s === 'overdue' ? 'border-danger/40' : 'border-due/30'}`}
               >
                 <div className="min-w-0">
-                  <div className="text-[14px] font-semibold text-cream truncate">{t.task}</div>
-                  <div className="mt-1">
-                    <span className={`font-mono text-[9px] tracking-widest uppercase px-1.5 py-0.5 rounded ${PILL[s]}`}>
-                      {s === 'overdue' ? `OVERDUE${t.due_date ? ` · was due ${fmtDate(t.due_date)}` : ''}` : `DUE${t.due_date ? ` · ${fmtDate(t.due_date)}` : ''}`}
+                  <div className="text-[17px] font-semibold text-ink truncate">{t.task}</div>
+                  <div className="mt-1.5">
+                    <span className={`text-[14px] font-semibold px-2.5 py-1 rounded-lg ${PILL[s]}`}>
+                      {s === 'overdue' ? `Overdue${t.due_date ? `, was due ${fmtDate(t.due_date)}` : ''}` : `Due${t.due_date ? ` ${fmtDate(t.due_date)}` : ''}`}
                     </span>
                   </div>
                 </div>
                 <button
                   onClick={() => { setDoneOdometer(''); setDoneTarget(t) }}
-                  className="shrink-0 font-mono text-[10px] tracking-widest uppercase px-2.5 py-1.5 rounded-lg bg-live/10 text-live active:scale-95"
+                  className="shrink-0 h-12 px-4 rounded-lg text-base font-semibold bg-ink text-ground active:scale-95 flex items-center gap-1.5"
                 >
-                  ✓ DONE
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                  Done
                 </button>
               </div>
             )
           })}
 
-          {/* the bridge back to the app's core: a due task can become an ask */}
+          {/* the bridge back to the app's core: a due task can become a search */}
           {pending.length > 0 && (
-            <Link href="/" className="w-full flex items-center gap-2 rounded-xl px-4 py-3 mb-2 border border-dashed border-subtle">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C9A158" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
-                <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
-              </svg>
-              <span className="text-[12px] text-muted">
-                Need parts for these? <span className="text-brass font-semibold">Ask the shops</span> — one request, every supplier.
-              </span>
+            <Link href="/" className="w-full flex items-center justify-between gap-2 rounded-xl px-4 min-h-[56px] mb-2 bg-surface border border-line">
+              <span className="text-base font-semibold text-ink">Need parts for these? Search for them</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#18160F" strokeWidth="2" strokeLinecap="round" className="shrink-0" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
             </Link>
           )}
         </section>
 
-        {/* HISTORY — flat list, date right-aligned, newest first */}
-        <section className="pt-5">
-          <div className="font-mono text-[10px] tracking-widest uppercase mb-2 text-subtle">HISTORY</div>
+        {/* history: flat list, newest first */}
+        <section className="pt-6">
+          <h2 className="font-display text-[20px] font-semibold text-ink border-t-2 border-ink pt-2 mb-2.5">History</h2>
 
           {history.length === 0 && (
-            <p className="text-[12px] text-subtle py-2">No maintenance logged yet — add your last oil change.</p>
+            <p className="text-base text-ink-2 py-1">Nothing logged yet. Start with your last oil change.</p>
           )}
 
           {history.length > 0 && (
             <div className="rounded-xl overflow-hidden bg-surface border border-line">
               {history.map((t, i) => (
-                <div key={t.id} className={`flex items-center justify-between px-4 py-3 ${i > 0 ? 'border-t border-line' : ''}`}>
+                <div key={t.id} className={`flex items-center justify-between pl-4 pr-1 min-h-[56px] ${i > 0 ? 'border-t border-line' : ''}`}>
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5DBB7C" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D6233" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
                       <path d="M20 6 9 17l-5-5"/>
                     </svg>
-                    <span className="text-[13px] text-cream truncate">{t.task}</span>
+                    <span className="text-base text-ink truncate">{t.task}</span>
                   </div>
-                  <div className="flex items-center gap-3 shrink-0 ml-2">
-                    <span className="font-mono text-[11px] text-subtle uppercase">{fmtDate(t.done_at, true)}</span>
+                  <div className="flex items-center gap-1 shrink-0 ml-2">
+                    <span className="text-[14px] text-ink-2">{fmtDate(t.done_at, true)}</span>
                     <button
                       onClick={() => handleDeleteTask(t)}
-                      className="text-subtle hover:text-[#E05A6B] transition-colors"
-                      aria-label="Delete entry"
+                      className="w-11 h-11 flex items-center justify-center rounded-lg text-ink-3 hover:text-danger hover:bg-danger-bg transition-colors"
+                      aria-label={`Delete ${t.task}`}
                     >
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                       </svg>
                     </button>
@@ -385,83 +391,90 @@ export default function MaintenancePage() {
           )}
 
           {history.length > 0 && (
-            <p className="mt-3 text-center text-[10px] leading-relaxed text-subtle">
-              Earl reads this list — ask him &ldquo;When did I last change my oil?&rdquo;
-            </p>
+            <div className="mt-5">
+              <EarlBubble
+                line="I read this list too. Ask me “When did I last change my oil?”"
+                action="Ask Earl"
+                href="/profile?earl=1"
+              />
+            </div>
           )}
         </section>
       </main>
 
       {/* log-a-task sheet */}
       {logOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => { if (!saving) setLogOpen(false) }} />
-          <div className="relative w-full max-w-md bg-surface border-t border-line rounded-t-3xl pt-5 pb-8 px-5 shadow-2xl">
-            <div className="w-10 h-1 bg-line rounded-full mx-auto mb-5" />
-            <h3 className="text-base font-bold text-cream mb-4">Log a task</h3>
+        <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true" aria-label="Log a service">
+          <div className="absolute inset-0 bg-ink/50" onClick={() => { if (!saving) setLogOpen(false) }} />
+          <div className="relative w-full max-w-md bg-surface rounded-t-2xl pt-4 pb-8 px-5 shadow-[0_-8px_24px_rgba(24,22,15,0.12)]">
+            <div className="w-10 h-1.5 bg-line rounded-full mx-auto mb-5" />
+            <h3 className="font-display text-2xl font-semibold text-ink mb-4">Log a service</h3>
 
-            <label className="block font-mono text-[10px] font-semibold text-subtle uppercase tracking-[0.15em] mb-1.5">Task</label>
-            <input
-              type="text"
-              value={taskName}
-              onChange={e => setTaskName(e.target.value)}
-              placeholder="e.g. Oil change, front brake pads"
-              autoFocus
-              className="w-full rounded-xl px-4 py-3 text-sm bg-charcoal border border-line text-cream placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-brass focus:border-transparent"
-            />
-
-            <label className="block font-mono text-[10px] font-semibold text-subtle uppercase tracking-[0.15em] mb-1.5 mt-4">
-              {taskDone ? 'Date done' : 'Due date'}
+            <label className="block">
+              <span className="block text-[15px] font-semibold text-ink mb-1.5">What was done</span>
+              <input
+                type="text"
+                value={taskName}
+                onChange={e => setTaskName(e.target.value)}
+                placeholder="e.g. Oil change, front brake pads"
+                autoFocus
+                className="w-full rounded-lg px-4 h-14 text-[17px] bg-surface border border-line-strong text-ink placeholder:text-ink-3 focus:outline-none focus:border-ink focus:ring-4 focus:ring-accent/60"
+              />
             </label>
-            <input
-              type="date"
-              value={taskDate}
-              onChange={e => setTaskDate(e.target.value)}
-              className="w-full rounded-xl px-4 py-3 text-sm bg-charcoal border border-line text-cream focus:outline-none focus:ring-2 focus:ring-brass focus:border-transparent [color-scheme:dark]"
-            />
+
+            <label className="block mt-4">
+              <span className="block text-[15px] font-semibold text-ink mb-1.5">{taskDone ? 'Date done' : 'Due date'}</span>
+              <input
+                type="date"
+                value={taskDate}
+                onChange={e => setTaskDate(e.target.value)}
+                className="w-full rounded-lg px-4 h-14 text-[17px] bg-surface border border-line-strong text-ink placeholder:text-ink-3 focus:outline-none focus:border-ink focus:ring-4 focus:ring-accent/60"
+              />
+            </label>
 
             <button
               onClick={() => setTaskDone(d => !d)}
-              className="flex items-center gap-2.5 mt-4"
+              role="checkbox"
+              aria-checked={taskDone}
+              className="flex items-center gap-3 mt-4 min-h-[44px]"
             >
-              <span className={`w-5 h-5 rounded flex items-center justify-center border transition-colors ${taskDone ? 'bg-live border-live' : 'border-line bg-charcoal'}`}>
+              <span className={`w-6 h-6 rounded-md flex items-center justify-center border-2 transition-colors ${taskDone ? 'bg-ink border-ink' : 'border-line-strong bg-surface'}`}>
                 {taskDone && (
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0F0E0D" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M20 6 9 17l-5-5"/>
                   </svg>
                 )}
               </span>
-              <span className="text-[13px] text-muted">Already done — log it as history</span>
+              <span className="text-base text-ink">Already done. Save it to history</span>
             </button>
 
             {taskDone && (
-              <>
-                <label className="block font-mono text-[10px] font-semibold text-subtle uppercase tracking-[0.15em] mb-1.5 mt-4">
-                  Odometer at the time (km) — optional
-                </label>
+              <label className="block mt-3">
+                <span className="block text-[15px] font-semibold text-ink mb-1.5">Mileage at the time (km), optional</span>
                 <input
                   type="number"
+                  inputMode="numeric"
                   value={taskOdometer}
                   onChange={e => setTaskOdometer(e.target.value)}
                   placeholder="e.g. 87420"
-                  className="w-full rounded-xl px-4 py-3 text-sm bg-charcoal border border-line text-cream placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-brass focus:border-transparent"
+                  className="w-full rounded-lg px-4 h-14 text-[17px] bg-surface border border-line-strong text-ink placeholder:text-ink-3 focus:outline-none focus:border-ink focus:ring-4 focus:ring-accent/60"
                 />
-                <p className="mt-1.5 text-[10px] text-subtle">This is what powers the &ldquo;next due&rdquo; prediction.</p>
-              </>
+                <span className="block mt-1.5 text-[14px] text-ink-3">This is what lets us work out the next due date.</span>
+              </label>
             )}
 
-            <div className="flex gap-2 mt-5">
+            <div className="flex gap-3 mt-5">
               <button
                 onClick={handleLogTask}
                 disabled={!taskName.trim() || saving}
-                className="flex-1 py-3 rounded-xl font-semibold text-sm bg-brass hover:bg-brass-light text-charcoal transition-colors active:scale-[0.98] disabled:opacity-40"
+                className="flex-1 h-14 rounded-lg font-semibold text-[17px] bg-accent hover:bg-accent-hover text-ink transition-colors active:scale-[0.98] disabled:opacity-40"
               >
-                {saving ? 'Saving…' : 'Save task'}
+                {saving ? 'Saving…' : 'Save'}
               </button>
               <button
                 onClick={() => setLogOpen(false)}
                 disabled={saving}
-                className="px-5 py-3 rounded-xl font-semibold text-sm bg-elevated text-muted transition-colors active:scale-[0.98]"
+                className="px-6 h-14 rounded-lg font-semibold text-[17px] bg-surface border border-line text-ink transition-colors active:scale-[0.98]"
               >
                 Cancel
               </button>
@@ -470,40 +483,42 @@ export default function MaintenancePage() {
         </div>
       )}
 
-      {/* mark-done sheet — captures the odometer at completion */}
+      {/* mark-done sheet: captures the mileage at completion */}
       {doneTarget && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => { if (!doneSaving) setDoneTarget(null) }} />
-          <div className="relative w-full max-w-md bg-surface border-t border-line rounded-t-3xl pt-5 pb-8 px-5 shadow-2xl">
-            <div className="w-10 h-1 bg-line rounded-full mx-auto mb-5" />
-            <h3 className="text-base font-bold text-cream mb-1">Mark &ldquo;{doneTarget.task}&rdquo; done</h3>
-            <p className="text-[11px] text-muted mb-4">What&apos;s the odometer at now? It anchors the next-due prediction.</p>
+        <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true" aria-label={`Mark ${doneTarget.task} done`}>
+          <div className="absolute inset-0 bg-ink/50" onClick={() => { if (!doneSaving) setDoneTarget(null) }} />
+          <div className="relative w-full max-w-md bg-surface rounded-t-2xl pt-4 pb-8 px-5 shadow-[0_-8px_24px_rgba(24,22,15,0.12)]">
+            <div className="w-10 h-1.5 bg-line rounded-full mx-auto mb-5" />
+            <h3 className="font-display text-2xl font-semibold text-ink mb-1">Mark &ldquo;{doneTarget.task}&rdquo; done</h3>
+            <p className="text-base text-ink-2 mb-4">What&apos;s the mileage now? It helps us work out the next due date.</p>
             <div className="flex items-center gap-2">
               <input
                 type="number"
+                inputMode="numeric"
                 value={doneOdometer}
                 onChange={e => setDoneOdometer(e.target.value)}
                 placeholder={vehicle?.mileage_km ? `e.g. ${vehicle.mileage_km.toLocaleString()}` : 'e.g. 87420'}
                 autoFocus
-                className="flex-1 min-w-0 rounded-xl px-4 py-3.5 text-base bg-charcoal border border-line text-cream placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-brass focus:border-transparent"
+                aria-label="Mileage in km"
+                className="flex-1 min-w-0 rounded-lg px-4 h-14 text-[17px] bg-surface border border-line-strong text-ink placeholder:text-ink-3 focus:outline-none focus:border-ink focus:ring-4 focus:ring-accent/60"
               />
               <OdometerScanButton
                 onReading={km => setDoneOdometer(String(km))}
-                className="w-12 h-12 rounded-xl bg-charcoal border border-line shrink-0"
+                className="w-14 h-14 rounded-lg bg-sunken shrink-0"
               />
             </div>
-            <div className="flex gap-2 mt-4">
+            <div className="flex gap-3 mt-4">
               <button
                 onClick={handleMarkDone}
                 disabled={doneSaving}
-                className="flex-1 py-3 rounded-xl font-semibold text-sm bg-brass hover:bg-brass-light text-charcoal transition-colors active:scale-[0.98] disabled:opacity-60"
+                className="flex-1 h-14 rounded-lg font-semibold text-[17px] bg-accent hover:bg-accent-hover text-ink transition-colors active:scale-[0.98] disabled:opacity-60"
               >
-                {doneSaving ? 'Saving…' : doneOdometer.trim() ? 'Mark done' : 'Mark done without odometer'}
+                {doneSaving ? 'Saving…' : doneOdometer.trim() ? 'Mark done' : 'Mark done without mileage'}
               </button>
               <button
                 onClick={() => setDoneTarget(null)}
                 disabled={doneSaving}
-                className="px-5 py-3 rounded-xl font-semibold text-sm bg-elevated text-muted transition-colors active:scale-[0.98]"
+                className="px-6 h-14 rounded-lg font-semibold text-[17px] bg-surface border border-line text-ink transition-colors active:scale-[0.98]"
               >
                 Cancel
               </button>
