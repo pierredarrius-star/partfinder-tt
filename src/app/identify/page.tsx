@@ -157,7 +157,7 @@ export default function IdentifyPage() {
         </p>
 
         {/* photo */}
-        <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onPickPhoto} />
+        <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onPickPhoto} />
         {photo ? (
           <div className="mt-4 relative rounded-xl overflow-hidden border border-line bg-surface">
             {/* eslint-disable-next-line @next/next/no-img-element */}
