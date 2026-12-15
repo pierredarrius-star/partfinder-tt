@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import EarlBubble from '@/components/EarlBubble'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createBrowserSupabaseClient } from '@/lib/supabase'
 
 type Identified = {
@@ -67,6 +67,19 @@ export default function IdentifyPage() {
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<Result | null>(null)
   const [copied, setCopied] = useState<string | null>(null)
+  const [myCar, setMyCar] = useState<{ id: string; year: number | string | null; brand: string | null; name: string | null } | null>(null)
+
+  // Their saved car, read the same way the home page reads it, so Identify
+  // always works for the car they own.
+  useEffect(() => {
+    createBrowserSupabaseClient()
+      .from('user_vehicles')
+      .select('id, year, brand, name')
+      .order('is_primary', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+      .then(({ data }) => setMyCar(data ?? null))
+  }, [])
 
   async function onPickPhoto(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -91,6 +104,8 @@ export default function IdentifyPage() {
         image: photo?.data,
         mimeType: photo?.mimeType,
         description: description.trim(),
+        vehicle_id: myCar?.id,
+        car: myCar ? { year: myCar.year, brand: myCar.brand, name: myCar.name } : undefined,
       })
       const send = (token?: string) =>
         fetch('/api/identify-part', {
@@ -155,6 +170,11 @@ export default function IdentifyPage() {
         <p className="mt-1 text-base text-ink-2 leading-snug">
           Take a photo of the part (or where it goes), or describe it. We&apos;ll tell you what it&apos;s called and find the genuine part number for your car.
         </p>
+        {myCar && (
+          <p className="mt-2 text-base font-semibold text-ink">
+            For your {[myCar.year, myCar.brand, myCar.name].filter(Boolean).join(' ')}
+          </p>
+        )}
 
         {/* photo */}
         <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onPickPhoto} />

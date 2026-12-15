@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server'
 import type { User } from '@supabase/supabase-js'
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { createServerSupabaseClient, getServiceClient } from '@/lib/supabase-server'
 
 // Who is calling this API route? Accepts either a Bearer token (what the
@@ -40,4 +41,18 @@ export async function ownsVehicle(userId: string, vehicleId: string): Promise<bo
     .eq('user_id', userId)
     .maybeSingle()
   return !!data
+}
+
+// A database client that acts as the signed-in person (their own rows only,
+// under the normal row rules), the same way the app's own pages read data.
+// Used as a backup when the server's admin client can't read a row.
+export async function getUserDb(req: NextRequest | Request): Promise<SupabaseClient> {
+  const authHeader = req.headers.get('authorization')
+  if (authHeader?.startsWith('Bearer ')) {
+    return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+      global: { headers: { Authorization: authHeader } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    })
+  }
+  return (await createServerSupabaseClient()) as unknown as SupabaseClient
 }
