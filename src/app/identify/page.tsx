@@ -87,24 +87,36 @@ export default function IdentifyPage() {
     setResult(null)
     try {
       const supabase = createBrowserSupabaseClient()
+      const body = JSON.stringify({
+        image: photo?.data,
+        mimeType: photo?.mimeType,
+        description: description.trim(),
+      })
+      const send = (token?: string) =>
+        fetch('/api/identify-part', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body,
+        })
+
+      // A phone that slept can hold an old sign-in token. Send what we have
+      // (the sign-in cookie goes too); if the server turns it away, get a
+      // fresh token once and try again before asking them to sign in.
       const { data: { session } } = await supabase.auth.getSession()
-      if (!session) {
-        setError('Please sign in again.')
+      let res = await send(session?.access_token)
+      if (res.status === 401) {
+        const { data: refreshed } = await supabase.auth.refreshSession()
+        if (refreshed.session) res = await send(refreshed.session.access_token)
+      }
+      if (res.status === 401) {
+        setError('Your sign-in has run out. Please sign out and sign back in, then try again.')
         return
       }
-      const res = await fetch('/api/identify-part', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${session.access_token}`,
-        },
-        body: JSON.stringify({
-          image: photo?.data,
-          mimeType: photo?.mimeType,
-          description: description.trim(),
-        }),
-      })
-      const data = await res.json()
+      const data = await res.json().catch(() => ({}))
       if (!res.ok) {
         setError(data.error ?? 'Something went wrong. Try again.')
         return

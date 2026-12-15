@@ -10,9 +10,16 @@ export async function getRequestUser(req: NextRequest | Request): Promise<User |
   const authHeader = req.headers.get('authorization')
   if (authHeader?.startsWith('Bearer ')) {
     const token = authHeader.slice(7)
-    const { data, error } = await getServiceClient().auth.getUser(token)
-    if (!error && data.user) return data.user
-    return null
+    try {
+      const { data, error } = await getServiceClient().auth.getUser(token)
+      if (!error && data.user) return data.user
+      console.error('[api-auth] bearer token rejected:', error?.message)
+    } catch (e) {
+      console.error('[api-auth] bearer check failed:', e)
+    }
+    // The token can be stale when a phone wakes the app from the background.
+    // The sign-in cookie comes with the same request, so try it before
+    // telling the person to sign in again.
   }
 
   try {
