@@ -9,10 +9,51 @@ import { findSeedTwin } from '@/lib/seed-twin'
 // OEM catalog in our database (PartSouq data) — the AI never makes one up.
 // Uses no Firecrawl credits: if the catalog has nothing, we say so.
 
-export const maxDuration = 30
+export const maxDuration = 60
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '')
-const MODEL = 'gemini-3.5-flash'
+// Google retired gemini-3.5-flash (calls are routed to 3.6). If the main
+// model is busy, over its free limit or gone, fall back to the light model
+// the plate and odometer scanners already use, so one hiccup doesn't fail.
+const MODELS = ['gemini-3.6-flash', 'gemini-3.1-flash-lite']
+
+type GenPart = string | { inlineData: { mimeType: string; data: string } }
+
+async function askGemini(parts: GenPart[], temperature: number): Promise<Record<string, unknown>> {
+  let lastErr: unknown = null
+  for (const name of MODELS) {
+    const model = genAI.getGenerativeModel({
+      model: name,
+      generationConfig: { responseMimeType: 'application/json', temperature },
+    })
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const result = await model.generateContent(parts)
+        const raw = parseJson(result.response.text())
+        const obj = Array.isArray(raw) ? raw[0] : raw
+        if (obj && typeof obj === 'object') return obj as Record<string, unknown>
+        lastErr = new Error(`${name}: reply was not JSON`)
+        break
+      } catch (err) {
+        lastErr = err
+        const status = (err as { status?: number })?.status
+        // Busy or rate-limited: wait a moment and try once more on this model.
+        if ((status === 429 || status === 500 || status === 503) && attempt === 0) {
+          await new Promise(r => setTimeout(r, 1200))
+          continue
+        }
+        break
+      }
+    }
+    console.error('[identify-part] model failed, trying next', name, lastErr)
+  }
+  throw lastErr ?? new Error('no model answered')
+}
+
+function errCode(err: unknown): string {
+  const status = (err as { status?: number })?.status
+  return status ? String(status) : 'ai'
+}
 
 type Identified = {
   is_car_part: boolean
@@ -45,7 +86,7 @@ function strList(v: unknown, max: number): string[] {
     : []
 }
 
-function parseJson(text: string): Record<string, unknown> | null {
+function parseJson(text: string): unknown {
   try {
     return JSON.parse(text.trim().replace(/^```(?:json)?\s*|\s*```$/g, ''))
   } catch {
@@ -93,11 +134,6 @@ export async function POST(request: Request) {
   // Step 1 — what is this part?
   let identified: Identified
   try {
-    const model = genAI.getGenerativeModel({
-      model: MODEL,
-      generationConfig: { responseMimeType: 'application/json', temperature: 0.2 },
-    })
-
     const prompt = `You are a senior auto parts specialist in Trinidad & Tobago (mostly JDM right-hand-drive imports).
 A car owner needs to identify a part. Their car: ${carLabel}.
 ${description ? `Owner's description: "${description}"` : 'The owner gave no description.'}
@@ -116,13 +152,11 @@ Return JSON with exactly these keys:
 - confidence: "high", "medium" or "low"
 - tips: one short sentence on what to check before buying (e.g. compare the old part, count the pins), else null`
 
-    const parts: Array<string | { inlineData: { mimeType: string; data: string } }> = []
+    const parts: GenPart[] = []
     if (image && mimeType) parts.push({ inlineData: { mimeType, data: image } })
     parts.push(prompt)
 
-    const result = await model.generateContent(parts)
-    const raw = parseJson(result.response.text())
-    if (!raw) throw new Error('bad json')
+    const raw = await askGemini(parts, 0.2)
 
     identified = {
       is_car_part: raw.is_car_part !== false,
@@ -138,8 +172,9 @@ Return JSON with exactly these keys:
     }
   } catch (err) {
     console.error('[identify-part] identify failed', err)
+    // The code at the end (e.g. 429) tells us what went wrong from a screenshot.
     return NextResponse.json(
-      { error: "Couldn't work out the part. Try a clearer photo or add a few words." },
+      { error: `Couldn't identify the part just now. Please try again in a minute. (code ${errCode(err)})` },
       { status: 502 },
     )
   }
@@ -192,10 +227,6 @@ Return JSON with exactly these keys:
   // clips or hardware). It can only point at rows we sent; numbers come from us.
   let picked: { index: number; note: string | null }[] = []
   try {
-    const model = genAI.getGenerativeModel({
-      model: MODEL,
-      generationConfig: { responseMimeType: 'application/json', temperature: 0 },
-    })
     const list = candidates
       .map((c, i) => `${i}. ${c.part_name}${c.remarks ? ` — ${c.remarks}` : ''} [${c.category_name}]`)
       .join('\n')
@@ -204,9 +235,8 @@ Below are rows from this car's genuine OEM parts catalog. Pick the rows that ARE
 ${list}
 
 Return JSON: {"picks":[{"index":<row number>,"note":"<few words on which version, e.g. 'front, left side' or null>"}]} with at most 6 picks, best first. Return {"picks":[]} if none fit.`
-    const result = await model.generateContent(prompt)
-    const raw = parseJson(result.response.text())
-    const arr = Array.isArray(raw?.picks) ? raw!.picks as unknown[] : []
+    const raw = await askGemini([prompt], 0)
+    const arr = Array.isArray(raw.picks) ? raw.picks as unknown[] : []
     picked = arr
       .map(p => (p && typeof p === 'object' ? p as Record<string, unknown> : {}))
       .filter(p => Number.isInteger(p.index) && (p.index as number) >= 0 && (p.index as number) < candidates.length)
