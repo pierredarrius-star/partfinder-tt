@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { GoogleGenerativeAI } from '@google/generative-ai'
-import { getRequestUser } from '@/lib/api-auth'
+import { getRequestUser, getUserDb } from '@/lib/api-auth'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { getServiceClient } from '@/lib/supabase-server'
 import { findSeedTwin } from '@/lib/seed-twin'
 
@@ -116,20 +117,45 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Photo is too large. Please use one under 4MB.' }, { status: 400 })
   }
 
-  const db = getServiceClient()
+  let db: SupabaseClient | null = null
+  try {
+    db = getServiceClient()
+  } catch (err) {
+    console.error('[identify-part] admin client unavailable', err)
+  }
 
   // The owner's car: the one asked for (if it's theirs), else their main car.
-  let carQuery = db
-    .from('user_vehicles')
-    .select('id, year, brand, name, model_code, engine, vin, frame_number')
-    .eq('user_id', user.id)
-  carQuery = vehicleId ? carQuery.eq('id', vehicleId) : carQuery.order('is_primary', { ascending: false })
-  const { data: car } = await carQuery.limit(1).maybeSingle()
+  type Car = { id: string; year?: number | string | null; brand?: string | null; name?: string | null; model_code?: string | null; engine?: string | null; frame_number?: string | null }
+  const findCar = async (client: SupabaseClient, label: string): Promise<Car | null> => {
+    let q = client.from('user_vehicles').select('*').eq('user_id', user.id)
+    q = vehicleId ? q.eq('id', vehicleId) : q.order('is_primary', { ascending: false })
+    const { data, error } = await q.limit(1).maybeSingle()
+    if (error) console.error(`[identify-part] car lookup failed (${label})`, error.message)
+    return (data as Car | null) ?? null
+  }
+  let car = db ? await findCar(db, 'admin') : null
+  if (!car) {
+    // Read it the way the app's own garage page does, as the signed-in owner.
+    // If that works, use the same client for the catalogue lookups below.
+    try {
+      const userDb = await getUserDb(request)
+      car = await findCar(userDb, 'owner')
+      if (car) db = userDb
+    } catch (err) {
+      console.error('[identify-part] owner car lookup failed', err)
+    }
+  }
+  // Last resort: the car the app already showed them on this page. Only used
+  // to tell the AI which car it is, never to look up part numbers.
+  const sentCar = body.car && typeof body.car === 'object' ? body.car as Record<string, unknown> : null
+  const sentLabel = sentCar
+    ? [sentCar.year, sentCar.brand, sentCar.name].map(v => (typeof v === 'string' || typeof v === 'number' ? String(v).slice(0, 40) : '')).filter(Boolean).join(' ')
+    : ''
 
   const carLabel = car
     ? [car.year, car.brand, car.name, car.model_code && `(${car.model_code})`, car.engine && `engine ${car.engine}`]
         .filter(Boolean).join(' ')
-    : 'unknown car'
+    : sentLabel || 'unknown car'
 
   // Step 1 — what is this part?
   let identified: Identified
@@ -179,12 +205,16 @@ Return JSON with exactly these keys:
     )
   }
 
+  // Only say "add your car" when they truly have none saved. If the app
+  // showed them a car but we couldn't read it here, don't send them to add it.
+  const noCar = sentCar ? 'none' : 'no_car'
+
   if (!identified.is_car_part || !identified.part_name) {
-    return NextResponse.json({ identified, matches: [], catalog: car ? 'none' : 'no_car', car: carLabel })
+    return NextResponse.json({ identified, matches: [], catalog: car ? 'none' : noCar, car: carLabel })
   }
 
-  if (!car) {
-    return NextResponse.json({ identified, matches: [], catalog: 'no_car', car: carLabel })
+  if (!car || !db) {
+    return NextResponse.json({ identified, matches: [], catalog: noCar, car: carLabel })
   }
 
   // Step 2 — look up genuine part numbers in this car's OEM catalog (own data
