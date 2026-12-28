@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getRequestUser } from '@/lib/api-auth'
-import { getServiceClient } from '@/lib/supabase-server'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { getRequestUser, openCar } from '@/lib/api-auth'
 import {
   type Identified, type VehiclePage, identifyByFrame, identifyByName, isFullFrame, openOption,
 } from '@/lib/partsouq-firecrawl'
 import { chassisOf, splitCarName } from '@/lib/partsouq-choose'
-import { isVehicleUrl } from '@/lib/partsouq-parse'
+import { type OemCategory, isVehicleUrl } from '@/lib/partsouq-parse'
 import { readCatalog, saveCatalog } from '@/lib/oem-store'
 import { lookupColorName } from '@/lib/color-codes'
 import { getMaintenanceSpec } from '@/lib/maintenance-specs'
@@ -14,8 +14,6 @@ import { ownerManualFor } from '@/lib/owner-manuals'
 
 // Finding a car by name can take several page loads.
 export const maxDuration = 60
-
-const CAR_COLUMNS = 'id, brand, name, model_code, frame_number, vin, year, engine, color_code, color_name, transmission'
 
 type Car = {
   id: string
@@ -31,20 +29,9 @@ type Car = {
   transmission: string | null
 }
 
-async function findCar(userId: string, vehicleId: unknown): Promise<Car | null> {
-  if (typeof vehicleId !== 'string' || !vehicleId) return null
-  const { data } = await getServiceClient()
-    .from('user_vehicles')
-    .select(CAR_COLUMNS)
-    .eq('id', vehicleId)
-    .eq('user_id', userId)
-    .maybeSingle()
-  return data as Car | null
-}
-
 /** Everything the page can show from what is already saved. Costs nothing. */
-async function guideFor(car: Car) {
-  const categories = await readCatalog(getServiceClient(), car.id)
+async function guideFor(car: Car, db: SupabaseClient, unsaved?: OemCategory[]) {
+  const categories = unsaved ?? (await readCatalog(db, car.id))
   const fullName = [car.brand, car.name].filter(Boolean).join(' ')
   const spec =
     getMaintenanceSpec(chassisOf(car.frame_number) ?? car.frame_number) ??
@@ -53,6 +40,8 @@ async function guideFor(car: Car) {
     getMaintenanceSpec(null, fullName)
   return {
     categories: categories.map((c) => c.name),
+    // Only when the diagrams could not be saved: the page keeps them and sends them back.
+    links: unsaved ? Object.fromEntries(unsaved.map((c) => [c.name, c.url])) : undefined,
     service: SERVICE_PARTS.map((s) => ({ key: s.key, label: s.label, diagram: diagramFor(s, categories)?.name ?? null })),
     spec: spec && {
       label: spec.label,
@@ -68,10 +57,10 @@ async function guideFor(car: Car) {
 export async function GET(req: NextRequest) {
   const user = await getRequestUser(req)
   if (!user) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
-  const car = await findCar(user.id, req.nextUrl.searchParams.get('vehicle_id'))
-  if (!car) return NextResponse.json({ error: 'Vehicle not found' }, { status: 404 })
+  const opened = await openCar<Car>(req, user.id, req.nextUrl.searchParams.get('vehicle_id'))
+  if (!opened) return NextResponse.json({ error: 'Vehicle not found' }, { status: 404 })
   try {
-    return NextResponse.json(await guideFor(car))
+    return NextResponse.json(await guideFor(opened.car, opened.db))
   } catch (err) {
     console.error('[car-guide] read', err)
     return NextResponse.json({ error: 'Could not load this car.' }, { status: 500 })
@@ -88,8 +77,9 @@ export async function POST(req: NextRequest) {
   if (!user) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
 
   const body = await req.json().catch(() => ({}))
-  const car = await findCar(user.id, body.vehicle_id)
-  if (!car) return NextResponse.json({ error: 'Vehicle not found' }, { status: 404 })
+  const opened = await openCar<Car>(req, user.id, body.vehicle_id)
+  if (!opened) return NextResponse.json({ error: 'Vehicle not found' }, { status: 404 })
+  const { car, db } = opened
 
   const typedFrame = typeof body.frame === 'string' ? body.frame.trim().toUpperCase() : ''
   if (typedFrame && !isFullFrame(typedFrame)) {
@@ -128,8 +118,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'The catalogue page did not load fully. Try again.' }, { status: 502 })
     }
 
-    const db = getServiceClient()
-    await saveCatalog(db, car.id, found.page.categories)
+    // Not being able to save must not cost the person the answer.
+    let unsaved: OemCategory[] | undefined
+    try {
+      await saveCatalog(db, car.id, found.page.categories)
+    } catch (err) {
+      console.error('[car-guide] diagrams not saved', err)
+      unsaved = found.page.categories
+    }
     const updates = blanksToFill(car, found.page, typedFrame, picked)
     if (Object.keys(updates).length > 0) {
       const { error } = await db.from('user_vehicles').update(updates).eq('id', car.id)
@@ -138,7 +134,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       kind: 'vehicle',
       details: found.page.details,
-      guide: await guideFor({ ...car, ...updates }),
+      guide: await guideFor({ ...car, ...updates }, db, unsaved),
     })
   } catch (err) {
     console.error('[car-guide] identify', err)

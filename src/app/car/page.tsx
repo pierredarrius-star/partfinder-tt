@@ -26,6 +26,7 @@ type Details = {
 }
 type Guide = {
   categories: string[]
+  links?: Record<string, string> // only when the server could not save the diagrams
   service: { key: string; label: string; diagram: string | null }[]
   spec: {
     label: string
@@ -72,6 +73,7 @@ export default function CarGuidePage() {
   const [open, setOpen] = useState<string | null>(null)
   const [search, setSearch] = useState('')
   const [sizes, setSizes] = useState<Record<string, string>>({})
+  const links = useRef<Record<string, string>>({})
   const run = useRef(0) // a newer car load cancels the older one's results
 
   async function call(path: string, body?: unknown) {
@@ -115,7 +117,13 @@ export default function CarGuidePage() {
         if (saved) setDetails(JSON.parse(saved))
       } catch { /* private browsing: the page still works without it */ }
       try {
-        const g: Guide = await call(`/api/car-guide?vehicle_id=${encodeURIComponent(v.id)}`)
+        let g: Guide = await call(`/api/car-guide?vehicle_id=${encodeURIComponent(v.id)}`)
+        if (g.categories.length === 0) {
+          try {
+            g = JSON.parse(localStorage.getItem(`car-guide:${v.id}`) ?? 'null') ?? g
+          } catch { /* look it up again */ }
+        }
+        links.current = g.links ?? {}
         setGuide(g)
         if (g.categories.length > 0) loadService(v.id, g)
       } catch (e) {
@@ -138,6 +146,11 @@ export default function CarGuidePage() {
         setDetails(data.details)
         setGuide(data.guide)
         setDiagrams({})
+        links.current = data.guide.links ?? {}
+        try {
+          if (data.guide.links) localStorage.setItem(`car-guide:${vehicle.id}`, JSON.stringify(data.guide))
+          else localStorage.removeItem(`car-guide:${vehicle.id}`)
+        } catch { /* fine */ }
         try { localStorage.setItem(`car-details:${vehicle.id}`, JSON.stringify(data.details)) } catch { /* fine */ }
         loadService(vehicle.id, data.guide)
       } else if (data.kind === 'choose') {
@@ -184,7 +197,7 @@ export default function CarGuidePage() {
     setService((m) => ({ ...m, [key]: 'loading' }))
     let result: Load = 'error'
     try {
-      result = (await call('/api/scrape-category', { vehicle_id: vehicleId, category_name: diagram, service: key })).parts
+      result = (await call('/api/scrape-category', { vehicle_id: vehicleId, category_name: diagram, service: key, category_url: links.current[diagram] })).parts
     } catch { /* shown as "try again" on the card */ }
     if (run.current === mine) setService((m) => ({ ...m, [key]: result }))
   }
@@ -199,16 +212,16 @@ export default function CarGuidePage() {
     setDiagrams((m) => ({ ...m, [name]: 'loading' }))
     let result: Load = 'error'
     try {
-      result = (await call('/api/scrape-category', { vehicle_id: vehicle.id, category_name: name })).parts
+      result = (await call('/api/scrape-category', { vehicle_id: vehicle.id, category_name: name, category_url: links.current[name] })).parts
     } catch { /* shown as "try again" */ }
     setDiagrams((m) => ({ ...m, [name]: result }))
   }
 
-  async function checkSize(number: string) {
+  async function checkSize(number: string, name: string) {
     if (!vehicle) return
     setSizes((m) => ({ ...m, [number]: 'loading' }))
     try {
-      const { size } = await call('/api/part-size', { vehicle_id: vehicle.id, part_number: number })
+      const { size } = await call('/api/part-size', { vehicle_id: vehicle.id, part_number: number, part_name: name })
       setSizes((m) => ({ ...m, [number]: size }))
     } catch {
       setSizes((m) => ({ ...m, [number]: 'error' }))
@@ -249,7 +262,7 @@ export default function CarGuidePage() {
           </div>
         ) : (
           <button
-            onClick={() => checkSize(p.number)}
+            onClick={() => checkSize(p.number, p.name)}
             disabled={size === 'loading'}
             className="mt-1 min-h-[44px] text-[15px] font-semibold text-ink underline underline-offset-4 decoration-2 decoration-accent"
           >

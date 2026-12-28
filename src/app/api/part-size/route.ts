@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getRequestUser, ownsVehicle } from '@/lib/api-auth'
-import { getServiceClient } from '@/lib/supabase-server'
+import { getRequestUser, openCar } from '@/lib/api-auth'
+import { readCatalog } from '@/lib/oem-store'
 import { searchPartSizes, sizeNote, splitSizeNote, withSizeNote } from '@/lib/part-sizes'
 
 export const maxDuration = 30
@@ -13,22 +13,26 @@ export async function POST(req: NextRequest) {
   const user = await getRequestUser(req)
   if (!user) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
 
-  const { vehicle_id, part_number } = await req.json().catch(() => ({}))
-  if (typeof vehicle_id !== 'string' || typeof part_number !== 'string' || !/^[A-Z0-9-]{6,20}$/i.test(part_number)) {
+  const { vehicle_id, part_number, part_name } = await req.json().catch(() => ({}))
+  if (!vehicle_id || typeof part_number !== 'string' || !/^[A-Z0-9-]{6,20}$/i.test(part_number)) {
     return NextResponse.json({ error: 'vehicle_id and part_number are required' }, { status: 400 })
   }
-  if (!(await ownsVehicle(user.id, vehicle_id))) {
-    return NextResponse.json({ error: 'Vehicle not found' }, { status: 404 })
-  }
+  const opened = await openCar(req, user.id, vehicle_id)
+  if (!opened) return NextResponse.json({ error: 'Vehicle not found' }, { status: 404 })
+  const { db } = opened
 
-  const db = getServiceClient()
-  const { data: rows } = await db
+  const { data } = await db
     .from('vehicle_oem_parts')
     .select('part_name, remarks')
     .eq('vehicle_id', vehicle_id)
     .eq('part_number', part_number)
+  let rows: { part_name: string | null; remarks: string | null }[] = data ?? []
+  // Nothing could be saved for this car: take the name the page is showing.
+  if (rows.length === 0 && typeof part_name === 'string' && (await readCatalog(db, vehicle_id)).length === 0) {
+    rows = [{ part_name: part_name.slice(0, 120), remarks: null }]
+  }
   // Only parts already on this car, so this can't be used as a free search box.
-  if (!rows?.length) return NextResponse.json({ error: 'Part not found on this car' }, { status: 404 })
+  if (!rows.length) return NextResponse.json({ error: 'Part not found on this car' }, { status: 404 })
 
   const known = rows.map((r) => splitSizeNote(r.remarks).size).find(Boolean)
   if (known) return NextResponse.json({ size: known })
