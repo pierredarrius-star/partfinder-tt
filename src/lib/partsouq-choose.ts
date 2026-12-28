@@ -32,6 +32,21 @@ export function splitCarName(name: string, brand: string): { model: string; chas
   return chassis ? { model: m![1], chassis } : { model: noBrand, chassis: null }
 }
 
+/**
+ * Which of several models the chassis code points to, using the name on our own
+ * checked service list ("NZE144" is the "Toyota Corolla Axio"). Null when unclear.
+ */
+export function modelForLabel(models: string[], label: string | null | undefined): string | null {
+  if (!label) return null
+  const words = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
+  const known = new Set(words(label))
+  const scored = models.map((m) => ({ m, hits: words(m).filter((w) => known.has(w)).length, all: words(m).every((w) => known.has(w)) }))
+  const top = Math.max(...scored.map((s) => s.hits))
+  const best = scored.filter((s) => s.hits === top && top > 0)
+  const pick = best.length === 1 ? best : best.filter((s) => s.all)
+  return pick.length === 1 ? pick[0].m : null
+}
+
 /** Toyota adds a G or W to some codes (NZE144G is the wagon) that the frame number leaves out. */
 export function sameChassis(a: string | null, b: string | null): boolean {
   const base = (s: string) => s.toUpperCase().replace(/(\d)[A-Z]$/, '$1')

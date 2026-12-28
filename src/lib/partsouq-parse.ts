@@ -180,6 +180,19 @@ const monthYear = (s: string) => {
   return m ? `${m[1]}-${m[2]}` : s
 }
 
+/**
+ * The gearbox in plain words. Toyota writes "AUTOMATIC TRANSMISSION" for a CVT too;
+ * the car's own diagrams say which it is, and the two need different fluids.
+ */
+export function gearboxName(raw: string | null, categories: OemCategory[]): string | null {
+  if (!raw) return null
+  if (/manual|^[4-7]?\s*mt$/i.test(raw)) return 'Manual'
+  if (/cvt|continuously variable/i.test(raw)) return 'CVT (automatic)'
+  if (!/automatic|^[4-9]?\s*at$/i.test(raw)) return raw
+  const has = (tag: string) => categories.some((c) => c.name.toUpperCase().includes(tag))
+  return has('(CVT)') && !has('(ATM)') ? 'CVT (automatic)' : 'Automatic'
+}
+
 export function parseVehiclePage(markdown: string, url: string | null = null): VehiclePage | null {
   const rows = detailRows(markdown)
   if (!rows) return null
@@ -194,6 +207,7 @@ export function parseVehiclePage(markdown: string, url: string | null = null): V
   const [from, to] = (production ?? '').split('-').map((s) => monthYear(s.trim()))
   const year = Number((first('Produced', 'Year', 'Production Date') ?? '').match(/\d{4}/)?.[0]) || null
 
+  const categories = parseDiagrams(markdown)
   return {
     url,
     details: {
@@ -204,14 +218,14 @@ export function parseVehiclePage(markdown: string, url: string | null = null): V
       year,
       trim: last('Grade', 'Vehicle Grade'),
       engine: first('Engine')?.toUpperCase() ?? null,
-      transmission: last('Transmission Description', 'Transmission'),
+      transmission: gearboxName(last('Transmission Description', 'Transmission'), categories),
       body: last('Body Description', 'Body')?.toLowerCase() ?? null,
       drive: last('Drivetrain', 'Drive'),
       production: from ? (to ? `${from} to ${to}` : `from ${from}`) : null,
       colorCode: first('Color Code'),
       trimColor: first('Trim Code'),
     },
-    categories: parseDiagrams(markdown),
+    categories,
   }
 }
 

@@ -15,7 +15,7 @@ import { ownerManualFor } from '@/lib/owner-manuals'
 // Finding a car by name can take several page loads.
 export const maxDuration = 60
 
-const CAR_COLUMNS = 'id, brand, name, model_code, frame_number, vin, year, engine, color_code, color_name'
+const CAR_COLUMNS = 'id, brand, name, model_code, frame_number, vin, year, engine, color_code, color_name, transmission'
 
 type Car = {
   id: string
@@ -28,6 +28,7 @@ type Car = {
   engine: string | null
   color_code: string | null
   color_name: string | null
+  transmission: string | null
 }
 
 async function findCar(userId: string, vehicleId: unknown): Promise<Car | null> {
@@ -152,6 +153,7 @@ function blanksToFill(car: Car, page: VehiclePage, typedFrame: string, picked: s
   const chassis = d.chassis ?? picked?.toLowerCase() ?? null
   if (!car.model_code && chassis) updates.model_code = chassis
   if (!car.year && d.year) updates.year = d.year
+  if (!car.transmission && d.transmission) updates.transmission = d.transmission
   if (!car.color_code && d.colorCode) {
     updates.color_code = d.colorCode
     const name = car.color_name ? null : lookupColorName(car.brand ?? d.brand, d.colorCode)

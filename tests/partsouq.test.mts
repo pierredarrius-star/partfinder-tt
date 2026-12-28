@@ -3,10 +3,10 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
-  englishName, isDiagramUrl, isVehicleUrl, matchModel, matchModels, modelListUrl, parseCatalogId, parseModelNames,
+  englishName, gearboxName, isDiagramUrl, isVehicleUrl, matchModel, matchModels, modelListUrl, parseCatalogId, parseModelNames,
   parseNextPage, parseParts, parseVehiclePage, parseVehicleRows, trimFromUrl,
 } from '../src/lib/partsouq-parse.ts'
-import { chassisOf, chooseTrim, sameChassis, splitCarName, toyotaOptions } from '../src/lib/partsouq-choose.ts'
+import { chassisOf, chooseTrim, modelForLabel, sameChassis, splitCarName, toyotaOptions } from '../src/lib/partsouq-choose.ts'
 import { SERVICE_PARTS, diagramFor, pickServiceParts } from '../src/lib/maintenance-parts.ts'
 import { sizeNote, sizesFromHits, sizesFromName, splitSizeNote, withSizeNote } from '../src/lib/part-sizes.ts'
 
@@ -182,4 +182,22 @@ test('a car typed the way people say it still gives the chassis code', () => {
   assert.deepEqual(splitCarName('corolla axio', 'toyota'), { model: 'corolla axio', chassis: null })
   assert.deepEqual(splitCarName('Yaris Cross', 'toyota'), { model: 'Yaris Cross', chassis: null })
   assert.deepEqual(splitCarName('RAV4', 'toyota'), { model: 'RAV4', chassis: null })
+})
+
+test('the gearbox comes from the catalogue, and a CVT is not called a plain automatic', () => {
+  const cats = (...names: string[]) => names.map((name) => ({ name, url: '' }))
+  assert.equal(gearboxName('AUTOMATIC TRANSMISSION', cats('Transaxle Assy(CVT)')), 'CVT (automatic)')
+  assert.equal(gearboxName('AUTOMATIC TRANSMISSION', cats('Valve Body (ATM)', 'Transaxle Assy(CVT)')), 'Automatic')
+  assert.equal(gearboxName('AT', []), 'Automatic')
+  assert.equal(gearboxName('MANUAL TRANSMISSION', cats('Transaxle Assy(CVT)')), 'Manual')
+  assert.equal(gearboxName('Continuously Variable Transmission', []), 'CVT (automatic)')
+  assert.equal(gearboxName(null, []), null)
+})
+
+test('the chassis code settles which Corolla it is', () => {
+  const corollas = ['COROLLA', 'COROLLA-CROSS', 'COROLLA-FIELDER', 'COROLLA-AXIO-FIELDER']
+  assert.equal(modelForLabel(corollas, 'Toyota Corolla Axio (E140, 2011–2012, 4WD)'), 'COROLLA-AXIO-FIELDER')
+  assert.equal(modelForLabel(corollas, null), null)
+  assert.equal(modelForLabel(['VEZEL', 'VEZEL-HYBRID'], 'Honda Vezel (RU1, 2013–2021)'), 'VEZEL')
+  assert.equal(modelForLabel(['VEZEL', 'VEZEL-HYBRID'], 'Honda Vezel Hybrid (RU3)'), 'VEZEL-HYBRID')
 })

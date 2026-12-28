@@ -229,7 +229,7 @@ export default function CarGuidePage() {
         ['Model code', details.modelCode],
         ['Trim', titleCase(details.trim) || null],
         ['Engine', details.engine],
-        ['Gearbox', titleCase(details.transmission) || null],
+        ['Gearbox', details.transmission],
         ['Body', titleCase(details.body) || null],
         ['Drive', details.drive],
         ['Made', details.production],
