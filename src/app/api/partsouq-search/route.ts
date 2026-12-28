@@ -1,6 +1,9 @@
-import { scrapeCatalog, scrapeCategoryParts, decodeVehicle, type OemCategory } from '@/lib/partsouq-firecrawl'
+import { identifyByFrame } from '@/lib/partsouq-firecrawl'
 import { findSeedTwin } from '@/lib/seed-twin'
 import { lookupColorName } from '@/lib/color-codes'
+import { loadParts, saveCatalog } from '@/lib/oem-store'
+import { SERVICE_PARTS, diagramFor } from '@/lib/maintenance-parts'
+import type { OemCategory } from '@/lib/partsouq-parse'
 import { createClient } from '@supabase/supabase-js'
 import { after, NextRequest, NextResponse } from 'next/server'
 import { getRequestUser, ownsVehicle } from '@/lib/api-auth'
@@ -10,16 +13,8 @@ const serviceClient = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY!,
 )
 
-// The most-asked parts — pre-scraped on save (Step 4) so Earl answers them instantly.
-// Ordered by how often they're asked: the background scrape may not finish all 12
-// within the function budget, so the top of the list caches first.
-const COMMON_PART_KEYWORDS = [
-  'oil filter', 'brake pad', 'brake disc', 'spark plug', 'air filter',
-  'battery', 'wiper', 'fuel filter', 'belt', 'alternator', 'radiator', 'headlight',
-]
-
-// Catalog scrape (~13s) returns fast; the common-parts pre-scrape runs in the
-// background (after the response) and caches what it can before the budget ends.
+// Finding the car returns fast; the service parts are read in the background
+// (after the response) and saved as far as the time budget allows.
 export const maxDuration = 60
 
 export async function POST(req: NextRequest) {
@@ -44,12 +39,22 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    // 1-credit API decode first: identify the exact car, fill in garage fields
-    // the user left empty (never overwrite their input), and skip the whole
-    // 30–65-credit page scrape when a seed twin already covers this model
-    // (Earl answers from the twin's catalog). Decode failure → old path.
+    // One page load gives both the exact car and its full list of diagrams.
+    const found = await identifyByFrame(query)
+    if (found.kind === 'none') {
+      return NextResponse.json({ error: 'no vehicle/catalog found', query }, { status: 404 })
+    }
+    if (found.kind === 'choose') {
+      // Honda frame numbers don't say the trim. The owner picks it on the
+      // "Parts and service guide" page; we never pick one for them.
+      return NextResponse.json({ query, needsChoice: true, categoryCount: 0, prescrapeQueued: false, categories: [] })
+    }
+    const { details, categories } = found.page
+    if (categories.length === 0) {
+      return NextResponse.json({ error: 'catalog page incomplete', query }, { status: 502 })
+    }
+
     if (vehicle_id) {
-      const decoded = await decodeVehicle(query)
       const { data: row } = await serviceClient
         .from('user_vehicles')
         .select('id, brand, name, model_code, frame_number, year, color_code, color_name')
@@ -57,66 +62,41 @@ export async function POST(req: NextRequest) {
         .single()
 
       if (row) {
-        if (decoded) {
-          const updates: Record<string, unknown> = {}
-          if (!row.model_code && decoded.chassis) updates.model_code = decoded.chassis
-          if (!row.year && decoded.year) updates.year = decoded.year
-          if (!row.color_code && decoded.colorCode) updates.color_code = decoded.colorCode
-          if (!row.color_name && decoded.colorCode) {
-            const colorName = lookupColorName(row.brand ?? decoded.brand, decoded.colorCode)
-            if (colorName) updates.color_name = colorName
-          }
-          if (Object.keys(updates).length > 0) {
-            await serviceClient.from('user_vehicles').update(updates).eq('id', vehicle_id)
-            Object.assign(row, updates)
-          }
+        // Fill in garage fields the owner left empty; never overwrite their input.
+        const updates: Record<string, unknown> = {}
+        if (!row.model_code && details.chassis) updates.model_code = details.chassis
+        if (!row.year && details.year) updates.year = details.year
+        if (!row.color_code && details.colorCode) updates.color_code = details.colorCode
+        if (!row.color_name && details.colorCode) {
+          const colorName = lookupColorName(row.brand ?? details.brand, details.colorCode)
+          if (colorName) updates.color_name = colorName
         }
-
-        const twin = await findSeedTwin(serviceClient, row)
-        if (twin) {
-          console.log(`[partsouq-search] seed twin ${twin.model_code} covers ${vehicle_id} — skipping scrape`)
-          return NextResponse.json({
-            query,
-            twinned: true,
-            twinModel: twin.model_code,
-            categoryCount: 0,
-            prescrapeQueued: false,
-            categories: [],
-          })
+        if (Object.keys(updates).length > 0) {
+          await serviceClient.from('user_vehicles').update(updates).eq('id', vehicle_id)
+          Object.assign(row, updates)
         }
       }
-    }
 
-    const categories = await scrapeCatalog(query)
+      // The exact car's own diagrams are already paid for, so keep them.
+      await saveCatalog(serviceClient, vehicle_id, categories)
 
-    if (categories.length === 0) {
-      return NextResponse.json({ error: 'no vehicle/catalog found', query }, { status: 404 })
-    }
-
-    // Persist the catalog if a vehicle_id was given, then kick off the common-parts
-    // pre-scrape as background work (runs after the response) so the request returns
-    // fast and never times out — it caches as much as it can within the function budget.
-    if (vehicle_id) {
-      await serviceClient.from('vehicle_oem_catalog').delete().eq('vehicle_id', vehicle_id)
-      const { error } = await serviceClient.from('vehicle_oem_catalog').insert(
-        categories.map((c) => ({
-          vehicle_id,
-          category_name: c.name,
-          category_url: c.url,
-        })),
-      )
-      if (error) {
-        console.error('[partsouq-search] catalog insert', error)
-        return NextResponse.json({ error: 'db insert failed' }, { status: 500 })
+      // A seeded car of the same model already answers Earl's common questions:
+      // save the credits, and read this car's own pages only when asked for.
+      const twin = row ? await findSeedTwin(serviceClient, row) : null
+      if (twin) {
+        return NextResponse.json({
+          query,
+          twinned: true,
+          twinModel: twin.model_code,
+          categoryCount: categories.length,
+          prescrapeQueued: false,
+          categories: [],
+        })
       }
 
       after(async () => {
-        try {
-          const n = await prescrapeCommon(vehicle_id, categories)
-          console.log(`[partsouq-search] prescraped ${n} parts for ${vehicle_id}`)
-        } catch (err) {
-          console.error('[partsouq-search] prescrape background', err)
-        }
+        const n = await prescrapeService(vehicle_id, categories)
+        console.log(`[partsouq-search] read ${n} service diagrams for ${vehicle_id}`)
       })
     }
 
@@ -132,70 +112,24 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// Step 4 — pre-scrape the common parts so they're cached before the user asks.
-// Picks the core category per keyword (shortest matching name = the main group,
-// not an accessory), skips any already scraped, fetches in chunks of 4 to stay
-// inside maxDuration. Best-effort: a failed/slow category is skipped and still
-// loads on demand later.
-// ponytail: 3rd copy of "scrape a category + store its parts" (also in the
-// scrape-category route + chat-earl lazy scrape). Extract into one src/lib helper
-// on a cleanup pass.
-async function prescrapeCommon(vehicleId: string, categories: OemCategory[]): Promise<number> {
-  const picked: OemCategory[] = []
-  const seen = new Set<string>()
-  for (const kw of COMMON_PART_KEYWORDS) {
-    const match = categories
-      .filter((c) => c.name.toLowerCase().includes(kw))
-      .sort((a, b) => a.name.length - b.name.length)[0]
-    if (match && !seen.has(match.name)) {
-      seen.add(match.name)
-      picked.push(match)
-    }
+// Read the service parts before the owner asks. Four at a time to stay inside
+// maxDuration. A page that fails is skipped and still loads on demand later.
+async function prescrapeService(vehicleId: string, categories: OemCategory[]): Promise<number> {
+  const wanted = new Map<string, OemCategory>()
+  for (const item of SERVICE_PARTS) {
+    const diagram = diagramFor(item, categories)
+    if (diagram) wanted.set(diagram.name, diagram)
   }
-  if (picked.length === 0) return 0
-
-  // Skip categories already scraped (idempotent re-trigger).
-  const { data: existing } = await serviceClient
-    .from('vehicle_oem_parts')
-    .select('category_name')
-    .eq('vehicle_id', vehicleId)
-    .in('category_name', picked.map((c) => c.name))
-  const already = new Set((existing ?? []).map((e) => e.category_name))
-  const todo = picked.filter((c) => !already.has(c.name))
-
-  let stored = 0
+  const todo = [...wanted.values()]
+  let done = 0
   for (let i = 0; i < todo.length; i += 4) {
-    const counts = await Promise.all(todo.slice(i, i + 4).map((c) => scrapeAndStore(vehicleId, c)))
-    stored += counts.reduce((a, b) => a + b, 0)
-  }
-  return stored
-}
-
-async function scrapeAndStore(vehicleId: string, c: OemCategory): Promise<number> {
-  try {
-    const parts = await scrapeCategoryParts(c.url)
-    await serviceClient
-      .from('vehicle_oem_parts')
-      .delete()
-      .eq('vehicle_id', vehicleId)
-      .eq('category_name', c.name)
-    if (parts.length === 0) return 0
-    const { error } = await serviceClient.from('vehicle_oem_parts').insert(
-      parts.map((p) => ({
-        vehicle_id: vehicleId,
-        category_name: c.name,
-        part_number: p.part_number,
-        part_name: p.part_name,
-        remarks: p.remarks,
-      })),
+    const results = await Promise.allSettled(
+      todo.slice(i, i + 4).map((c) => loadParts(serviceClient, vehicleId, c)),
     )
-    if (error) {
-      console.error('[partsouq-search] prescrape insert', c.name, error)
-      return 0
+    for (const r of results) {
+      if (r.status === 'fulfilled') done++
+      else console.error('[partsouq-search] service diagram', r.reason)
     }
-    return parts.length
-  } catch (err) {
-    console.error('[partsouq-search] prescrape', c.name, err)
-    return 0
   }
+  return done
 }

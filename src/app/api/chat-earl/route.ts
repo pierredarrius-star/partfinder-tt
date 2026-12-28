@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { GoogleGenerativeAI } from '@google/generative-ai'
-import { scrapeCategoryParts } from '@/lib/partsouq-firecrawl'
+import { loadParts } from '@/lib/oem-store'
+import { isDiagramUrl } from '@/lib/partsouq-parse'
 import { getMaintenanceSpec, formatMaintenanceSpec } from '@/lib/maintenance-specs'
 import { findSeedTwin } from '@/lib/seed-twin'
 
@@ -380,7 +381,7 @@ export async function POST(request: Request) {
       // many) → then also match the position (front/rh) → then shortest name (the
       // core group, e.g. "Radiator" over "Radiator Mounting Parts").
       const ranked = oemCatalog
-        .filter(c => c.category_url.startsWith('http')) // api-seeded donor rows have no scrapeable page
+        .filter(c => isDiagramUrl(c.category_url)) // seeded rows and old-site addresses can't be opened
         .map(c => ({
           c,
           noun: nounTerms.filter(t => inName(c, t)).length,
@@ -414,23 +415,7 @@ export async function POST(request: Request) {
         if (toScrape.length > 0) {
           await Promise.all(toScrape.map(async (c) => {
             try {
-              const parts = await scrapeCategoryParts(c.category_url)
-              await serviceClient
-                .from('vehicle_oem_parts')
-                .delete()
-                .eq('vehicle_id', c.vehicle_id)
-                .eq('category_name', c.category_name)
-              if (parts.length > 0) {
-                await serviceClient.from('vehicle_oem_parts').insert(
-                  parts.map(p => ({
-                    vehicle_id: c.vehicle_id,
-                    category_name: c.category_name,
-                    part_number: p.part_number,
-                    part_name: p.part_name,
-                    remarks: p.remarks,
-                  }))
-                )
-              }
+              await loadParts(serviceClient, c.vehicle_id, { name: c.category_name, url: c.category_url })
             } catch (err) {
               console.error('[chat-earl] lazy scrape failed', c.category_name, err)
             }

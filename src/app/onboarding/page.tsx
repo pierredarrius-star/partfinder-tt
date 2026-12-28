@@ -103,9 +103,13 @@ export default function OnboardingPage() {
     setLastDecodedInput(trimmed)
 
     try {
+      const { data: { session } } = await supabase.auth.getSession()
       const res = await fetch('/api/decode-vin', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
         body: JSON.stringify({ input: trimmed }),
       })
 
