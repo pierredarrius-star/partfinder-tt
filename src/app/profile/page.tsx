@@ -594,6 +594,14 @@ export default function Garage() {
               Find parts for this car
             </Link>
           )}
+          {v && (
+            <Link
+              href="/car"
+              className="h-14 rounded-lg font-semibold text-[17px] flex items-center justify-center bg-surface border border-line-strong text-ink transition-colors active:scale-[0.98]"
+            >
+              Part numbers and service guide
+            </Link>
+          )}
           <div className="mt-2">
             <EarlBubble
               line="Got a question about your car? Warning lights, oil, what a part is called. Ask me."
