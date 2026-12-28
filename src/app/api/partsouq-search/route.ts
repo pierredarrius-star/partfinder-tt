@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
     if (vehicle_id) {
       const { data: row } = await serviceClient
         .from('user_vehicles')
-        .select('id, brand, name, model_code, frame_number, year, color_code, color_name')
+        .select('id, brand, name, model_code, frame_number, year, color_code, color_name, transmission')
         .eq('id', vehicle_id)
         .single()
 
@@ -66,6 +66,7 @@ export async function POST(req: NextRequest) {
         const updates: Record<string, unknown> = {}
         if (!row.model_code && details.chassis) updates.model_code = details.chassis
         if (!row.year && details.year) updates.year = details.year
+        if (!row.transmission && details.transmission) updates.transmission = details.transmission
         if (!row.color_code && details.colorCode) updates.color_code = details.colorCode
         if (!row.color_name && details.colorCode) {
           const colorName = lookupColorName(row.brand ?? details.brand, details.colorCode)

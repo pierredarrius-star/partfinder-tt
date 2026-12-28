@@ -17,6 +17,7 @@ import {
   isVehicleUrl,
   catalogPath,
   matchModel,
+  matchModels,
   modelListUrl,
   parseCatalogId,
   parseModelNames,
@@ -26,7 +27,8 @@ import {
   parseVehicleRows,
   trimFromUrl,
 } from '@/lib/partsouq-parse'
-import { type Identified, chassisOf, chooseTrim, sameChassis, splitCarName, toyotaOptions } from '@/lib/partsouq-choose'
+import { getMaintenanceSpec } from '@/lib/maintenance-specs'
+import { type Identified, chassisOf, chooseTrim, modelForLabel, sameChassis, splitCarName, toyotaOptions } from '@/lib/partsouq-choose'
 
 export type { OemCategory, OemPart, VehiclePage, Identified }
 
@@ -157,24 +159,41 @@ export async function identifyByName(car: {
   name: string | null
   modelCode: string | null
   year: number | null
+  model?: string | null // picked by the person from the list this sent back
 }): Promise<Identified> {
   const brand = (car.brand ?? '').trim().toLowerCase()
   if (!car.name || !BY_NAME_BRANDS.includes(brand)) return { kind: 'none', reason: 'need_frame' }
 
   const typed = splitCarName(car.name, brand)
   const prefix = chassisOf(car.modelCode) ?? typed.chassis ?? ''
+
+  // "Corolla" alone is eleven different cars. Ask, because each has its own chassis codes.
+  const models = matchModels(typed.model, (await brandModels(brand))?.models ?? [])
+  const label = (m: string) => m.toLowerCase().replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+  const askModel = (): Identified => ({
+    kind: 'choose',
+    by: 'model',
+    options: models.slice(0, 20).map((m) => ({ label: label(m), detail: null, urls: [], model: m })),
+  })
+  const picked = car.model && models.includes(car.model) ? car.model : null
+  const fromCode = picked ? null : modelForLabel(models, getMaintenanceSpec(prefix)?.label)
+  if (!picked && !fromCode && models.length > 1) return askModel()
+  const model = picked ?? fromCode ?? typed.model
+
   const mine = (r: VehicleRow) => sameChassis(r.code?.split('-')[0] ?? null, prefix)
 
   if (brand === 'honda') {
-    const { rows } = await listByModel(brand, typed.model, () => false)
+    const { rows } = await listByModel(brand, model, () => false)
     if (rows.length === 0) return { kind: 'none', reason: 'not_found' }
     return chooseTrim(rows.map((r) => ({ url: r.url, name: r.name, trim: trimFromUrl(r.url, r.name) })))
   }
 
   // Codes run in order, so once we are past ours there is no need to read on.
-  const { rows } = await listByModel(brand, typed.model, (seen) =>
+  const { rows } = await listByModel(brand, model, (seen) =>
     Boolean(prefix) && seen.some(mine) && !mine(seen[seen.length - 1]))
   if (rows.length === 0) return { kind: 'none', reason: 'not_found' }
+  // We guessed the model from the code and it is not there: ask instead.
+  if (fromCode && models.length > 1 && !rows.some(mine)) return askModel()
   return toyotaOptions(prefix ? rows.filter(mine) : [], rows, car.year)
 }
 

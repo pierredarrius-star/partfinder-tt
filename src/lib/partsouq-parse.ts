@@ -180,6 +180,19 @@ const monthYear = (s: string) => {
   return m ? `${m[1]}-${m[2]}` : s
 }
 
+/**
+ * The gearbox in plain words. Toyota writes "AUTOMATIC TRANSMISSION" for a CVT too;
+ * the car's own diagrams say which it is, and the two need different fluids.
+ */
+export function gearboxName(raw: string | null, categories: OemCategory[]): string | null {
+  if (!raw) return null
+  if (/manual|^[4-7]?\s*mt$/i.test(raw)) return 'Manual'
+  if (/cvt|continuously variable/i.test(raw)) return 'CVT (automatic)'
+  if (!/automatic|^[4-9]?\s*at$/i.test(raw)) return raw
+  const has = (tag: string) => categories.some((c) => c.name.toUpperCase().includes(tag))
+  return has('(CVT)') && !has('(ATM)') ? 'CVT (automatic)' : 'Automatic'
+}
+
 export function parseVehiclePage(markdown: string, url: string | null = null): VehiclePage | null {
   const rows = detailRows(markdown)
   if (!rows) return null
@@ -194,6 +207,7 @@ export function parseVehiclePage(markdown: string, url: string | null = null): V
   const [from, to] = (production ?? '').split('-').map((s) => monthYear(s.trim()))
   const year = Number((first('Produced', 'Year', 'Production Date') ?? '').match(/\d{4}/)?.[0]) || null
 
+  const categories = parseDiagrams(markdown)
   return {
     url,
     details: {
@@ -204,14 +218,14 @@ export function parseVehiclePage(markdown: string, url: string | null = null): V
       year,
       trim: last('Grade', 'Vehicle Grade'),
       engine: first('Engine')?.toUpperCase() ?? null,
-      transmission: last('Transmission Description', 'Transmission'),
+      transmission: gearboxName(last('Transmission Description', 'Transmission'), categories),
       body: last('Body Description', 'Body')?.toLowerCase() ?? null,
       drive: last('Drivetrain', 'Drive'),
       production: from ? (to ? `${from} to ${to}` : `from ${from}`) : null,
       colorCode: first('Color Code'),
       trimColor: first('Trim Code'),
     },
-    categories: parseDiagrams(markdown),
+    categories,
   }
 }
 
@@ -372,16 +386,21 @@ export function parseModelNames(html: string): string[] {
 
 const tokens = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
 
-/** Best catalogue model for what the person typed: every word must be there, fewest extras wins. */
-export function matchModel(typed: string, models: string[]): string | null {
+/** Every catalogue model that fits what the person typed, closest first. */
+export function matchModels(typed: string, models: string[]): string[] {
   const want = tokens(typed)
-  if (want.length === 0) return null
+  if (want.length === 0) return []
   const squash = want.join('')
-  const scored = models
+  return models
     .map((m) => ({ m, t: tokens(m) }))
     .filter(({ t }) => want.every((w) => t.includes(w)) || t.join('') === squash)
     .sort((a, b) => a.t.length - b.t.length || a.m.localeCompare(b.m))
-  return scored[0]?.m ?? null
+    .map(({ m }) => m)
+}
+
+/** Best catalogue model for what the person typed: every word must be there, fewest extras wins. */
+export function matchModel(typed: string, models: string[]): string | null {
+  return matchModels(typed, models)[0] ?? null
 }
 
 export function modelListUrl(brand: string, catalogId: string, model: string): string {

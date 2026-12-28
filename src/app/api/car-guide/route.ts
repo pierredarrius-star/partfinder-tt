@@ -15,7 +15,7 @@ import { ownerManualFor } from '@/lib/owner-manuals'
 // Finding a car by name can take several page loads.
 export const maxDuration = 60
 
-const CAR_COLUMNS = 'id, brand, name, model_code, frame_number, vin, year, engine, color_code, color_name'
+const CAR_COLUMNS = 'id, brand, name, model_code, frame_number, vin, year, engine, color_code, color_name, transmission'
 
 type Car = {
   id: string
@@ -28,6 +28,7 @@ type Car = {
   engine: string | null
   color_code: string | null
   color_name: string | null
+  transmission: string | null
 }
 
 async function findCar(userId: string, vehicleId: unknown): Promise<Car | null> {
@@ -79,7 +80,7 @@ export async function GET(req: NextRequest) {
 
 /**
  * Find the exact car in the catalogue and save its diagrams.
- * Body: { vehicle_id, urls?, chassis?, frame? }. `urls` or `chassis` come from
+ * Body: { vehicle_id, urls?, chassis?, frame?, model? }. `urls`, `chassis` and `model` come from
  * the person picking from the list this route sent back.
  */
 export async function POST(req: NextRequest) {
@@ -98,6 +99,7 @@ export async function POST(req: NextRequest) {
     )
   }
   const picked = typeof body.chassis === 'string' && /^[A-Z0-9]{2,10}$/i.test(body.chassis) ? body.chassis : null
+  const model = typeof body.model === 'string' ? body.model.slice(0, 60) : null
   const urls: string[] = Array.isArray(body.urls) ? body.urls.filter(isVehicleUrl).slice(0, 5) : []
 
   try {
@@ -110,10 +112,10 @@ export async function POST(req: NextRequest) {
       const page = await openOption(urls, code)
       found = page ? { kind: 'vehicle', page } : { kind: 'none', reason: code ? 'wrong_chassis' : 'not_found' }
     } else {
-      found = frame && !picked ? await identifyByFrame(frame) : { kind: 'none', reason: 'not_found' }
+      found = frame && !picked && !model ? await identifyByFrame(frame) : { kind: 'none', reason: 'not_found' }
       // A frame number just typed in must match; don't quietly fall back to the name.
       if (found.kind === 'none' && !typedFrame) {
-        found = await identifyByName({ brand: car.brand, name: car.name, modelCode: code, year: car.year })
+        found = await identifyByName({ brand: car.brand, name: car.name, modelCode: code, year: car.year, model })
       }
       if (found.kind === 'choose' && found.by === 'trim' && found.options.length === 1) {
         const page = await openOption(found.options[0].urls, code)
@@ -151,6 +153,7 @@ function blanksToFill(car: Car, page: VehiclePage, typedFrame: string, picked: s
   const chassis = d.chassis ?? picked?.toLowerCase() ?? null
   if (!car.model_code && chassis) updates.model_code = chassis
   if (!car.year && d.year) updates.year = d.year
+  if (!car.transmission && d.transmission) updates.transmission = d.transmission
   if (!car.color_code && d.colorCode) {
     updates.color_code = d.colorCode
     const name = car.color_name ? null : lookupColorName(car.brand ?? d.brand, d.colorCode)
