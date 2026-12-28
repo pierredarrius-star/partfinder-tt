@@ -6,7 +6,7 @@ import {
   englishName, isDiagramUrl, isVehicleUrl, matchModel, modelListUrl, parseCatalogId, parseModelNames,
   parseNextPage, parseParts, parseVehiclePage, parseVehicleRows, trimFromUrl,
 } from '../src/lib/partsouq-parse.ts'
-import { chassisOf, chooseTrim, sameChassis, toyotaOptions } from '../src/lib/partsouq-choose.ts'
+import { chassisOf, chooseTrim, sameChassis, splitCarName, toyotaOptions } from '../src/lib/partsouq-choose.ts'
 import { SERVICE_PARTS, diagramFor, pickServiceParts } from '../src/lib/maintenance-parts.ts'
 import { sizeNote, sizesFromHits, sizesFromName, splitSizeNote, withSizeNote } from '../src/lib/part-sizes.ts'
 
@@ -168,4 +168,15 @@ test('Honda by name: one choice per trim', () => {
   assert.ok(pick.kind === 'choose')
   assert.deepEqual(pick.options.map((o) => o.label), ['VEZEL HYBRID, HYBRID', 'VEZEL HYBRID, HYBRID X', 'VEZEL HYBRID, HYBRID Z', 'VEZEL HYBRID, HYBRID X L PACKAGE'])
   assert.ok(pick.options.every((o) => o.urls.length >= 1 && o.urls.length <= 5))
+})
+
+test('a car typed the way people say it still gives the chassis code', () => {
+  for (const code of ['NZE 144', 'nze-144', 'DBA-NZE144', 'NZE 144-6008051', 'NZE144-AEXNK']) {
+    assert.equal(chassisOf(code), 'NZE144', code)
+  }
+  assert.equal(chassisOf('RU3-1100123'), 'RU3')
+  assert.deepEqual(splitCarName('Toyota Corolla Axio NZE 144', 'toyota'), { model: 'Corolla Axio', chassis: 'NZE144' })
+  assert.deepEqual(splitCarName('corolla axio', 'toyota'), { model: 'corolla axio', chassis: null })
+  assert.deepEqual(splitCarName('Yaris Cross', 'toyota'), { model: 'Yaris Cross', chassis: null })
+  assert.deepEqual(splitCarName('RAV4', 'toyota'), { model: 'RAV4', chassis: null })
 })

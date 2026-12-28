@@ -17,8 +17,18 @@ export type Identified =
 
 /** "nze144", "NZE144-AEXNK", "NZE144-6008051" and "DBA-RU1" all hold a chassis code. */
 export function chassisOf(code: string | null | undefined): string | null {
-  const bare = (code ?? '').trim().toUpperCase().replace(/^[A-Z0-9]{3}-(?=[A-Z]{1,5}\d)/, '').split('-')[0]
+  const joined = (code ?? '').trim().toUpperCase().replace(/^((?:[A-Z0-9]{3}-)?[A-Z]{1,5})[ -]+(?=\d{1,3}(?!\d))/, '$1')
+  const bare = joined.replace(/^[A-Z0-9]{3}-(?=[A-Z]{1,5}\d)/, '').split('-')[0]
   return /^[A-Z]{1,5}\d{1,3}[A-Z]?$/.test(bare) ? bare : null
+}
+
+/** People type "Toyota Corolla Axio NZE 144" as the name. Split off the maker and the chassis code. */
+export function splitCarName(name: string, brand: string): { model: string; chassis: string | null } {
+  const noBrand = name.trim().replace(new RegExp(`^${brand.replace(/[^a-z]/gi, '')}\\s+`, 'i'), '')
+  // The code must follow a model name, so models like "CX 5" or "RAV4" stay whole.
+  const m = noBrand.match(/^(.*[a-z0-9])[\s(]+([a-z]{2,5})[ -]?(\d{2,3}[a-z]?)\)?$/i)
+  const chassis = m ? chassisOf(m[2] + m[3]) : null
+  return chassis ? { model: m![1], chassis } : { model: noBrand, chassis: null }
 }
 
 /** Toyota adds a G or W to some codes (NZE144G is the wagon) that the frame number leaves out. */

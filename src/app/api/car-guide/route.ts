@@ -4,7 +4,7 @@ import { getServiceClient } from '@/lib/supabase-server'
 import {
   type Identified, type VehiclePage, identifyByFrame, identifyByName, isFullFrame, openOption,
 } from '@/lib/partsouq-firecrawl'
-import { chassisOf } from '@/lib/partsouq-choose'
+import { chassisOf, splitCarName } from '@/lib/partsouq-choose'
 import { isVehicleUrl } from '@/lib/partsouq-parse'
 import { readCatalog, saveCatalog } from '@/lib/oem-store'
 import { lookupColorName } from '@/lib/color-codes'
@@ -46,8 +46,9 @@ async function guideFor(car: Car) {
   const categories = await readCatalog(getServiceClient(), car.id)
   const fullName = [car.brand, car.name].filter(Boolean).join(' ')
   const spec =
-    getMaintenanceSpec(car.frame_number) ??
-    getMaintenanceSpec(car.model_code) ??
+    getMaintenanceSpec(chassisOf(car.frame_number) ?? car.frame_number) ??
+    getMaintenanceSpec(chassisOf(car.model_code) ?? car.model_code) ??
+    getMaintenanceSpec(splitCarName(car.name ?? '', car.brand ?? '').chassis) ??
     getMaintenanceSpec(null, fullName)
   return {
     categories: categories.map((c) => c.name),
@@ -102,6 +103,7 @@ export async function POST(req: NextRequest) {
   try {
     const frame = typedFrame || [car.frame_number, car.vin].find((n) => n && isFullFrame(n)) || null
     const code = picked ?? chassisOf(typedFrame) ?? chassisOf(car.frame_number) ?? chassisOf(car.model_code)
+      ?? splitCarName(car.name ?? '', car.brand ?? '').chassis
 
     let found: Identified
     if (urls.length > 0) {

@@ -26,7 +26,7 @@ import {
   parseVehicleRows,
   trimFromUrl,
 } from '@/lib/partsouq-parse'
-import { type Identified, chassisOf, chooseTrim, sameChassis, toyotaOptions } from '@/lib/partsouq-choose'
+import { type Identified, chassisOf, chooseTrim, sameChassis, splitCarName, toyotaOptions } from '@/lib/partsouq-choose'
 
 export type { OemCategory, OemPart, VehiclePage, Identified }
 
@@ -161,17 +161,18 @@ export async function identifyByName(car: {
   const brand = (car.brand ?? '').trim().toLowerCase()
   if (!car.name || !BY_NAME_BRANDS.includes(brand)) return { kind: 'none', reason: 'need_frame' }
 
-  const prefix = chassisOf(car.modelCode) ?? ''
+  const typed = splitCarName(car.name, brand)
+  const prefix = chassisOf(car.modelCode) ?? typed.chassis ?? ''
   const mine = (r: VehicleRow) => sameChassis(r.code?.split('-')[0] ?? null, prefix)
 
   if (brand === 'honda') {
-    const { rows } = await listByModel(brand, car.name, () => false)
+    const { rows } = await listByModel(brand, typed.model, () => false)
     if (rows.length === 0) return { kind: 'none', reason: 'not_found' }
     return chooseTrim(rows.map((r) => ({ url: r.url, name: r.name, trim: trimFromUrl(r.url, r.name) })))
   }
 
   // Codes run in order, so once we are past ours there is no need to read on.
-  const { rows } = await listByModel(brand, car.name, (seen) =>
+  const { rows } = await listByModel(brand, typed.model, (seen) =>
     Boolean(prefix) && seen.some(mine) && !mine(seen[seen.length - 1]))
   if (rows.length === 0) return { kind: 'none', reason: 'not_found' }
   return toyotaOptions(prefix ? rows.filter(mine) : [], rows, car.year)
