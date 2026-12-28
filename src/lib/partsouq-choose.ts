@@ -8,11 +8,12 @@ export type VehicleOption = {
   label: string
   detail: string | null
   urls: string[] // catalogue pages to open, best first
+  model?: string // catalogue model name, when choosing between models
 }
 
 export type Identified =
   | { kind: 'vehicle'; page: VehiclePage }
-  | { kind: 'choose'; by: 'trim' | 'chassis'; options: VehicleOption[] }
+  | { kind: 'choose'; by: 'trim' | 'chassis' | 'model'; options: VehicleOption[] }
   | { kind: 'none'; reason: 'not_found' | 'need_frame' | 'wrong_chassis' }
 
 /** "nze144", "NZE144-AEXNK", "NZE144-6008051" and "DBA-RU1" all hold a chassis code. */

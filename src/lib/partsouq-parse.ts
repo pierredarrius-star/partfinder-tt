@@ -372,16 +372,21 @@ export function parseModelNames(html: string): string[] {
 
 const tokens = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
 
-/** Best catalogue model for what the person typed: every word must be there, fewest extras wins. */
-export function matchModel(typed: string, models: string[]): string | null {
+/** Every catalogue model that fits what the person typed, closest first. */
+export function matchModels(typed: string, models: string[]): string[] {
   const want = tokens(typed)
-  if (want.length === 0) return null
+  if (want.length === 0) return []
   const squash = want.join('')
-  const scored = models
+  return models
     .map((m) => ({ m, t: tokens(m) }))
     .filter(({ t }) => want.every((w) => t.includes(w)) || t.join('') === squash)
     .sort((a, b) => a.t.length - b.t.length || a.m.localeCompare(b.m))
-  return scored[0]?.m ?? null
+    .map(({ m }) => m)
+}
+
+/** Best catalogue model for what the person typed: every word must be there, fewest extras wins. */
+export function matchModel(typed: string, models: string[]): string | null {
+  return matchModels(typed, models)[0] ?? null
 }
 
 export function modelListUrl(brand: string, catalogId: string, model: string): string {

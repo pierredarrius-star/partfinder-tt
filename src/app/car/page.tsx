@@ -37,7 +37,10 @@ type Guide = {
   manual: { url: string; label: string; language: string; tip: string } | null
 }
 type Part = { number: string; name: string; remarks: string | null; size: string | null }
-type Choice = { by: 'trim' | 'chassis'; options: { label: string; detail: string | null; urls: string[] }[] }
+type Choice = {
+  by: 'trim' | 'chassis' | 'model'
+  options: { label: string; detail: string | null; urls: string[]; model?: string }[]
+}
 type Load = Part[] | 'loading' | 'error'
 
 const titleCase = (s: string | null) => (s ? s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) : '')
@@ -59,6 +62,7 @@ export default function CarGuidePage() {
   const [guide, setGuide] = useState<Guide | null>(null)
   const [details, setDetails] = useState<Details | null>(null)
   const [choice, setChoice] = useState<Choice | null>(null)
+  const [model, setModel] = useState<string>() // picked model, sent again with the chassis code
   const [askFrame, setAskFrame] = useState(false)
   const [frame, setFrame] = useState('')
   const [finding, setFinding] = useState(false)
@@ -97,6 +101,7 @@ export default function CarGuidePage() {
         .select('id, brand, name, year, model_code, frame_number')
         .eq('user_id', session.user.id)
         .order('is_primary', { ascending: false })
+        .order('created_at', { ascending: true })
         .limit(1)
         .maybeSingle()
       if (!data) {
@@ -121,7 +126,7 @@ export default function CarGuidePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  async function find(extra: { urls?: string[]; chassis?: string; frame?: string } = {}) {
+  async function find(extra: { urls?: string[]; chassis?: string; frame?: string; model?: string } = {}) {
     if (!vehicle || finding) return
     setFinding(true)
     setMessage(null)
@@ -145,6 +150,15 @@ export default function CarGuidePage() {
       setMessage((e as Error).message)
     } finally {
       setFinding(false)
+    }
+  }
+
+  function pick(o: Choice['options'][number]) {
+    if (choice?.by === 'model') {
+      setModel(o.model)
+      find({ model: o.model })
+    } else {
+      find(choice?.by === 'chassis' ? { chassis: o.label, model } : { urls: o.urls })
     }
   }
 
@@ -208,6 +222,8 @@ export default function CarGuidePage() {
 
   const loaded = (guide?.categories.length ?? 0) > 0
   const carName = vehicle ? [vehicle.year, titleCase(vehicle.brand), titleCase(vehicle.name)].filter(Boolean).join(' ') : ''
+  const made = (details?.production ?? '').match(/\d{4}/g)?.map(Number) ?? []
+  const yearLooksOff = Boolean(vehicle?.year && made.length > 0 && (vehicle.year < made[0] || (made[1] && vehicle.year > made[1])))
   const facts: [string, string | null][] = details
     ? [
         ['Model code', details.modelCode],
@@ -292,6 +308,12 @@ export default function CarGuidePage() {
                 ))}
               </dl>
             )}
+            {loaded && yearLooksOff && (
+              <p className="mt-2 text-[15px] text-ink-2">
+                Garage says {vehicle?.year}, but this version was made {details?.production}. If the year is wrong, change it
+                in Garage under Edit details.
+              </p>
+            )}
             {!loaded && !choice && !askFrame && (
               <>
                 <p className="mb-3 text-base text-ink-2">
@@ -306,7 +328,9 @@ export default function CarGuidePage() {
             {choice && (
               <div>
                 <p className="mb-2.5 text-base text-ink-2">
-                  {choice.by === 'chassis'
+                  {choice.by === 'model'
+                    ? 'Which one is yours? The badge on the back says it.'
+                    : choice.by === 'chassis'
                     ? 'Which chassis code is on your plate or certified copy?'
                     : 'More than one version matches. Pick yours. Check the plate under the bonnet, or the badge on the back.'}
                 </p>
@@ -314,7 +338,7 @@ export default function CarGuidePage() {
                   {choice.options.map((o) => (
                     <li key={o.label}>
                       <button
-                        onClick={() => find(choice.by === 'chassis' ? { chassis: o.label } : { urls: o.urls })}
+                        onClick={() => pick(o)}
                         disabled={finding}
                         className={`${card} w-full min-h-[52px] text-left text-base font-semibold text-ink disabled:opacity-60`}
                       >
@@ -328,7 +352,11 @@ export default function CarGuidePage() {
               </div>
             )}
 
-            {(askFrame || choice) && (
+            {!loaded && !choice && !askFrame && vehicle && !vehicle.frame_number && (
+              <p className="mt-5 text-base text-ink-2">Or type the frame number. It finds the exact version in one step.</p>
+            )}
+
+            {(askFrame || choice || (!loaded && !vehicle?.frame_number)) && (
               <form
                 className="mt-4"
                 onSubmit={(e) => { e.preventDefault(); find({ frame: frame.trim() }) }}

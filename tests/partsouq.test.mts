@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
-  englishName, isDiagramUrl, isVehicleUrl, matchModel, modelListUrl, parseCatalogId, parseModelNames,
+  englishName, isDiagramUrl, isVehicleUrl, matchModel, matchModels, modelListUrl, parseCatalogId, parseModelNames,
   parseNextPage, parseParts, parseVehiclePage, parseVehicleRows, trimFromUrl,
 } from '../src/lib/partsouq-parse.ts'
 import { chassisOf, chooseTrim, sameChassis, splitCarName, toyotaOptions } from '../src/lib/partsouq-choose.ts'
@@ -104,6 +104,9 @@ test('finding a model by the name a person types', () => {
   assert.equal(matchModel('Yaris Cross', models), 'YARIS-CROSS')
   assert.equal(matchModel('chr', models), 'C-HR')
   assert.equal(matchModel('hyryder', models), null)
+  assert.ok(matchModels('corolla', models).length > 1)
+  assert.ok(matchModels('corolla', models).includes('COROLLA-AXIO-FIELDER'))
+  assert.deepEqual(matchModels('corolla axio', models), ['COROLLA-AXIO-FIELDER'])
   assert.match(modelListUrl('honda', 'honda202406', 'VEZEL HYBRID'), /model\/words\/vezel-hybrid\/done/)
 })
 
