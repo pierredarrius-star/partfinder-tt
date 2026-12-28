@@ -56,3 +56,34 @@ export async function getUserDb(req: NextRequest | Request): Promise<SupabaseCli
   }
   return (await createServerSupabaseClient()) as unknown as SupabaseClient
 }
+
+// The person's own car, with a database client that can read it. The admin
+// client normally does; when it can't (a wrong or expired server key), the car
+// is read as the signed-in owner, so the page still works. Null: not their car.
+export async function openCar<T>(
+  req: NextRequest | Request,
+  userId: string,
+  vehicleId: unknown,
+): Promise<{ car: T; db: SupabaseClient } | null> {
+  if ((typeof vehicleId !== 'string' && typeof vehicleId !== 'number') || vehicleId === '') return null
+  const clients: [string, () => SupabaseClient | Promise<SupabaseClient>][] = [
+    ['admin', getServiceClient],
+    ['owner', () => getUserDb(req)],
+  ]
+  for (const [label, open] of clients) {
+    try {
+      const db = await open()
+      const { data, error } = await db
+        .from('user_vehicles')
+        .select('*')
+        .eq('id', vehicleId)
+        .eq('user_id', userId)
+        .maybeSingle()
+      if (data) return { car: data as T, db }
+      console.error(`[open-car] ${label} client found no car`, error?.message ?? 'no row')
+    } catch (err) {
+      console.error(`[open-car] ${label} client failed`, err)
+    }
+  }
+  return null
+}
