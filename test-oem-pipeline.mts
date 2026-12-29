@@ -4,14 +4,18 @@
  */
 import { launch } from 'cloakbrowser';
 import { createClient } from '@supabase/supabase-js';
+import { config } from 'dotenv';
+
+// Keys come from .env.local, never from this file: the code is public.
+config({ path: '.env.local' });
 
 const VIN        = 'MBJUYMM1SSE172702';
 const VEHICLE_ID = '77d9b139-8d09-4522-8166-c661c754909f';
 const YEAR       = 2025;
 
 const supabase = createClient(
-  'https://gsfacqzdhwogegjomyrg.supabase.co',
-  'sb_secret_crG1pe4CK-hKUcJyJVmguw_6dWmVsdY'
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.SUPABASE_SERVICE_ROLE_KEY!
 );
 
 async function scrapeAndStore() {

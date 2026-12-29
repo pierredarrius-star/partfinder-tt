@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { analyzeSupplierResponse } from '@/lib/ai';
+import { isSignedByWaha } from '@/lib/webhook-auth';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -15,13 +16,18 @@ const supabase = createClient(
  */
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    // Only our own WhatsApp gateway may post prices. Without this, anyone who
+    // knows this address could put a fake price in front of a customer.
+    const rawBody = await request.text();
+    if (!isSignedByWaha(rawBody, request.headers.get('x-webhook-hmac'), process.env.WHATSAPP_WEBHOOK_SECRET)) {
+      console.warn('[WHATSAPP] Refused an unsigned message. Is WHATSAPP_WEBHOOK_SECRET set here and in WAHA?');
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    const body = JSON.parse(rawBody);
 
     // Only process inbound messages — ignore outgoing acks and session status events
     if (body.event === 'message' && body.payload?.fromMe === false) {
       const textMessage: string = body.payload.body;
-
-      console.log(`[WHATSAPP] Inbound message: "${textMessage}"`);
 
       // Find the most-recently contacted supplier_response row.
       // TODO: match by supplier phone number once WAHA LID→E.164 resolution is available.
@@ -33,12 +39,9 @@ export async function POST(request: Request) {
         .limit(1)
         .maybeSingle();
 
-      console.log('[DEBUG] Active response lookup:', JSON.stringify({ activeResponse, responseError }));
-
       if (activeResponse) {
         // Analyse the reply with AI
         const analysis = await analyzeSupplierResponse(textMessage);
-        console.log(`[AI] Response analysis:`, analysis);
 
         const { data: updatedRow, error: updateError } = await supabase
           .from('supplier_responses')
@@ -80,10 +83,10 @@ export async function GET(request: Request) {
   const challenge = url.searchParams.get('hub.challenge');
 
   // Any random string you define in your Meta App Dashboard
-  const VERIFY_TOKEN = process.env.WHATSAPP_VERIFY_TOKEN ?? ''
+  const VERIFY_TOKEN = process.env.WHATSAPP_VERIFY_TOKEN
 
   if (mode && token) {
-    if (mode === 'subscribe' && token === VERIFY_TOKEN) {
+    if (mode === 'subscribe' && VERIFY_TOKEN && token === VERIFY_TOKEN) {
       console.log('WEBHOOK_VERIFIED');
       return new NextResponse(challenge, { status: 200 });
     } else {
