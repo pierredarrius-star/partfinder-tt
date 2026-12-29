@@ -19,7 +19,6 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json()
-  console.log('[vehicles] received body:', body)
   const { year, vin, brand, name, model_code, body: bodyStyle, engine, color_code, color_name, nickname, frame_number } = body
 
   if (!vin && !brand && !name) {
@@ -61,7 +60,8 @@ export async function POST(request: Request) {
     .single()
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    console.error('[vehicles] save failed', error.message)
+    return NextResponse.json({ error: 'Could not save your car. Please try again.' }, { status: 500 })
   }
 
   return NextResponse.json({ vehicle: data }, { status: 201 })

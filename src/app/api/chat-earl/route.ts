@@ -5,6 +5,7 @@ import { loadParts } from '@/lib/oem-store'
 import { isDiagramUrl } from '@/lib/partsouq-parse'
 import { getMaintenanceSpec, formatMaintenanceSpec } from '@/lib/maintenance-specs'
 import { findSeedTwin } from '@/lib/seed-twin'
+import { getUserDb } from '@/lib/api-auth'
 
 const serviceClient = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -298,9 +299,32 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json()
-  const { messages, vehicles } = body as { messages: Message[]; vehicles?: Vehicle[] }
+  // Keep the last 20 messages, each a sensible length: every word costs AI money.
+  const messages: Message[] = (Array.isArray(body.messages) ? body.messages : [])
+    .filter((m: Partial<Message> | null) => typeof m?.content === 'string' && m.content.trim())
+    .slice(-20)
+    .map((m: Message) => ({ role: m.role, content: m.content.slice(0, 4000) }))
+  // Gemini needs the history to open with the customer, not with Earl.
+  while (messages.length > 1 && messages[0].role === 'assistant') messages.shift()
 
-  if (!messages?.length) {
+  // The phone only says WHICH cars. The details are read here, as this person,
+  // so nobody can look into someone else's car by sending its id.
+  const askedIds = (Array.isArray(body.vehicles) ? body.vehicles : [])
+    .map((v: Partial<Vehicle> | null) => v?.id)
+    .filter((id: unknown): id is string => typeof id === 'string')
+    .slice(0, 5)
+  let vehicles: Vehicle[] = []
+  if (askedIds.length > 0) {
+    const { data, error } = await (await getUserDb(request))
+      .from('user_vehicles')
+      .select('id, year, brand, name, vin, engine, color_name, model_code, frame_number')
+      .eq('user_id', user.id)
+      .in('id', askedIds)
+    if (error) console.error('[chat-earl] cars not read', error.message)
+    vehicles = data ?? []
+  }
+
+  if (!messages.length) {
     return NextResponse.json({ error: 'messages is required' }, { status: 400 })
   }
 
@@ -309,7 +333,7 @@ export async function POST(request: Request) {
   // Fetch OEM catalog (always small) + keyword-search parts (only what's relevant)
   let oemCatalog: OemCatalogRow[] = []
   let matchingParts: OemPartRow[] = []
-  const vehicleIds = (vehicles ?? []).map(v => v.id).filter(Boolean)
+  const vehicleIds = vehicles.map(v => v.id)
 
   // Seed-twin matching: seeded OEM parts live under donor cars in the seed
   // garage. Match each customer car to its donor (model code → frame-number
@@ -317,7 +341,7 @@ export async function POST(request: Request) {
   const twinByVehicle = new Map<string, string>()      // customer vehicle id → donor vehicle id
   const twinModelByVehicle = new Map<string, string>() // customer vehicle id → donor model_code
   if (vehicleIds.length > 0) {
-    for (const v of vehicles ?? []) {
+    for (const v of vehicles) {
       if (!v.id) continue
       const twin = await findSeedTwin(serviceClient, v)
       if (twin) {
@@ -438,7 +462,7 @@ export async function POST(request: Request) {
     maintenanceRows = logData ?? []
   }
 
-  const systemInstruction = EARL_SYSTEM_PROMPT + buildVehicleContext(vehicles ?? [], oemCatalog, matchingParts, twinModelByVehicle, maintenanceRows)
+  const systemInstruction = EARL_SYSTEM_PROMPT + buildVehicleContext(vehicles, oemCatalog, matchingParts, twinModelByVehicle, maintenanceRows)
 
   const model = genAI.getGenerativeModel({
     model: 'gemini-2.5-flash',

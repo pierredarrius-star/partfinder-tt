@@ -49,7 +49,7 @@ ALTER TABLE inquiries ENABLE ROW LEVEL SECURITY;
 ALTER TABLE supplier_responses ENABLE ROW LEVEL SECURITY;
 
 -- Basic Policies (Can be refined later)
-CREATE POLICY "Public profiles are viewable by everyone." ON profiles FOR SELECT USING (true);
+CREATE POLICY "Users can view own profile." ON profiles FOR SELECT TO authenticated USING ((SELECT auth.uid()) = id);
 CREATE POLICY "Users can insert their own profile." ON profiles FOR INSERT WITH CHECK (auth.uid() = id);
 CREATE POLICY "Users can update own profile." ON profiles FOR UPDATE USING (auth.uid() = id);
 
